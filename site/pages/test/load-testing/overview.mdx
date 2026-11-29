@@ -5,41 +5,60 @@ description: "Test your agent under many conversations at once."
 
 Run a load test before a launch or a busy period, to see how your agent and your telephony hold up when many customers contact it at once.
 
-## Launch a load test
+<img src="/images/load-testing.png" alt="The New load test window with the three questions and the concurrency graph" />
+
+## Schedule a load test
 
 <Steps>
-  <Step title="Select the card">
-    [Create a simulation](/test/simulations/create) and select the **Load Testing** card.
-
-    <img src="/images/create-simulation-card-load-testing.png" alt="Load Testing card in the Create Simulation type picker" />
-    <img src="/images/create-simulation-card-load-testing-dark.png" alt="Load Testing card in the Create Simulation type picker" />
-  </Step>
-  <Step title="Set the number of calls">
-    Each call is one Digital Human.
-
-    <img src="/images/load-testing.png" alt="The Load Testing General tab with Number of calls set to 25" />
-    <img src="/images/load-testing-dark.png" alt="The Load Testing General tab with Number of calls set to 25" />
-  </Step>
   <Step title="Set the load">
-    On the **Simulation Settings** tab, set **Max concurrent conversations** to the load you want to test.
+    Open **Load Testing**, select **Create**, and pick a voice agent that has a phone number or a SIP address.
+
+    Answer the three questions: how many conversations, how long each one lasts, and how long the whole test lasts. **Peak concurrency** is the most conversations your agent must handle at the same time.
+
+    - To lower the peak without dropping conversations, make the test longer.
+    - To make the traffic rise and fall, click the graph to split it at that time, then drag a dot up or down.
+  </Step>
+  <Step title="Pick a start time">
+    Bluejay holds capacity for your test, so only open times appear. A larger test has fewer open times. The graph shows the limit for the start time you pick.
+  </Step>
+  <Step title="Run a practice run">
+    **Practice run** starts 2 conversations right away, so you can check that your agent answers before you schedule the full test.
+  </Step>
+  <Step title="Schedule the test">
+    Check **Estimated cost**, then select **Schedule Load Test**.
   </Step>
 </Steps>
 
-## How it differs from a normal simulation
+You can edit or cancel a scheduled test until 30 minutes before it starts. To move it to another time, cancel it and schedule a new one.
 
-- Bluejay generates one scenario from your agent description: a simple, typical interaction. Every Digital Human in the load test repeats it.
-- The success criteria check only whether the agent's answer is correct and complete, not how fast it was.
-- Bluejay does not generate objectives, intent summaries, or labels for these Digital Humans.
+## Say what each conversation does
+
+With no script, each conversation stays connected without speaking. That tests how many conversations your agent can hold.
+
+To make each conversation talk, add script lines. The Digital Human says them in order. It uses no AI, so every conversation says the same thing.
+
+**Speaks first** makes line 1 open the conversation. Turn it off when your agent greets first.
+
+## Estimated cost
+
+The estimate is in dollars. Bluejay works it out from what recent load test conversations cost on your account, so it follows your own plan. Usage is charged as the test runs.
+
+If your balance cannot cover the estimate and your account does not allow overage, add credits before you schedule.
+
+## While the test runs
+
+- Bluejay places a few check conversations just before the start. If none connect, the test does not start, and you can schedule a new time.
+- **Stop test** stops new conversations. Conversations in progress finish, and the report covers everything that ran.
 
 ## Read the results
 
-Results appear like any other simulation. See [Simulation Results](/test/simulations/create#read-the-results).
+When the test completes, the report shows the peak that ran against the peak you scheduled, the failed conversations by cause, and the live conversations for each minute.
 
 ## Limits
 
-- One load test makes a maximum of 100 Digital Humans. To test more, [contact the Bluejay team](https://cal.com/rohanv/15min).
-- For an outbound agent, you cannot set **Max concurrent conversations** in the app, and Bluejay dials every Digital Human at once. To limit it, set `max_concurrent` with the [Simulation API](/api-reference/endpoint/create-simulation).
-- Your provider can have its own concurrent-call limit. If a call goes over it, the call ends with [`CUSTOMER_CONCURRENCY_LIMIT`](/test/simulations/reference#error-codes).
+- The **New load test** window shows the longest a test can run and the most conversations you can run at once for your start time. To test more, [contact the Bluejay team](https://cal.com/rohanv/15min).
+- Load testing needs a payment method on the account.
+- Your provider can have its own limit on conversations at once. A conversation that goes over it ends with [`CUSTOMER_CONCURRENCY_LIMIT`](/test/simulations/reference#error-codes).
 
 ## Related
 
