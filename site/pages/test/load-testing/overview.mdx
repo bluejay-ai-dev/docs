@@ -5,45 +5,50 @@ description: "Test your agent under many conversations at once."
 
 Run a load test before a launch or a busy period, to see how your agent and your telephony hold up when many customers contact it at once.
 
-<img src="/images/load-testing.png" alt="The New load test window with the three questions and the concurrency graph" />
+<img src="/images/load-testing.png" alt="The traffic step of a new load test, with the start time, the three numbers and the concurrency graph" />
 
 ## Schedule a load test
 
-<Steps>
-  <Step title="Set the load">
-    Open **Load Testing**, select **Create**, and pick a voice agent that has a phone number or a SIP address.
+Open **Load Testing** and select **Create**. A new load test has three steps.
 
-    Answer the three questions: how many conversations, how long each one lasts, and how long the whole test lasts. **Peak concurrency** is the most conversations your agent must handle at the same time.
+<Steps>
+  <Step title="Name it and pick the agent">
+    The agent must be a voice agent with a phone number or a SIP address.
+  </Step>
+  <Step title="Set up the Digital Human">
+    Pick who talks to your agent.
+
+    - **Scripted digital human** says your steps in order. It uses no AI, so it costs the least and the most can run at the same time.
+    - **Full digital human** talks in its own words from an intent. It uses AI, so it costs more and fewer can run at the same time.
+
+    A test can have up to 3 callers of the same kind. **Volume split** sets the share of the conversations each one takes.
+  </Step>
+  <Step title="Set the traffic">
+    Pick a start time, then set how many conversations to run, how long each one lasts, and how long the whole test lasts. The graph shows how many conversations run at the same time, and the red line is the most you can run at your start time.
 
     - To lower the peak without dropping conversations, make the test longer.
-    - To make the traffic rise and fall, click the graph to split it at that time, then drag a dot up or down.
-  </Step>
-  <Step title="Pick a start time">
-    Bluejay holds capacity for your test, so only open times appear. A larger test has fewer open times. The graph shows the limit for the start time you pick.
-  </Step>
-  <Step title="Run a practice run">
-    **Practice run** starts 2 conversations right away, so you can check that your agent answers before you schedule the full test.
-  </Step>
-  <Step title="Schedule the test">
-    Check **Estimated cost**, then select **Schedule Load Test**.
+    - To make the traffic rise and fall, select **Add increment** or click the graph to split it, then drag a dot up or down.
   </Step>
 </Steps>
 
+**Start a practice run** starts 2 conversations right away, so you can check that your agent answers and your script works before you schedule the full test.
+
 You can edit or cancel a scheduled test until 30 minutes before it starts. To move it to another time, cancel it and schedule a new one.
 
-## Say what each conversation does
+## Write a script
 
-With no script, each conversation stays connected without speaking. That tests how many conversations your agent can hold.
+Each step of a script is a phrase, DTMF keys, or a silence. The Digital Human plays them in order.
 
-To make each conversation talk, add script lines. The Digital Human says them in order. It uses no AI, so every conversation says the same thing.
+- **Caller speaks first** makes step 1 open the conversation. Turn it off when your agent greets first.
+- A later step can wait for an exact phrase from your agent before it plays.
 
-**Speaks first** makes line 1 open the conversation. Turn it off when your agent greets first.
+## Start times and limits
 
-## Estimated cost
+Bluejay holds capacity for your test, so only open times appear. A larger test has fewer open times. The traffic step shows the longest a test can run and the most conversations you can run at once for your start time. To test more, [contact the Bluejay team](https://cal.com/rohanv/15min).
 
-The estimate is in dollars. Bluejay works it out from what recent load test conversations cost on your account, so it follows your own plan. Usage is charged as the test runs.
+## Credits
 
-If your balance cannot cover the estimate and your account does not allow overage, add credits before you schedule.
+The traffic step shows the estimated credits and your balance before you schedule. If your balance cannot cover the estimate and your account does not allow overage, add credits first.
 
 ## While the test runs
 
@@ -53,12 +58,6 @@ If your balance cannot cover the estimate and your account does not allow overag
 ## Read the results
 
 When the test completes, the report shows the peak that ran against the peak you scheduled, the failed conversations by cause, and the live conversations for each minute.
-
-## Limits
-
-- The **New load test** window shows the longest a test can run and the most conversations you can run at once for your start time. To test more, [contact the Bluejay team](https://cal.com/rohanv/15min).
-- Load testing needs a payment method on the account.
-- Your provider can have its own limit on conversations at once. A conversation that goes over it ends with [`CUSTOMER_CONCURRENCY_LIMIT`](/test/simulations/reference#error-codes).
 
 ## Related
 
