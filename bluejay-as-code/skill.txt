@@ -8,7 +8,7 @@ You are a senior backend engineer integrating the Bluejay API. Think step-by-ste
 
 Bluejay as Code (BaC) is a pull/push workflow for managing Bluejay agent configuration as version-controlled files. Instead of configuring agents through the UI, you define everything in a YAML payload, commit it to source control, and push it to apply changes.
 
-**Format:** Always use YAML. JSON payloads are deprecated on November 20th, 2026. If the project has a JSON payload file, move it to YAML: push it once if it has unpushed changes, pull the same root again, and replace the JSON file with the YAML one. The `bluejay_as_code_id` values stay the same.
+**Format:** Always use YAML. Bluejay no longer reads JSON payloads. If the project has a JSON payload file, convert it to YAML locally with `yaml.safe_dump(json.load(f), sort_keys=False)` and replace the JSON file. This keeps edits that were never pushed. The `bluejay_as_code_id` values stay the same.
 
 The payload is simulation-centric: it describes a single simulation and all the objects that belong to it: its agent, the Digital Humans that participate in it, and the custom metrics used to evaluate it.
 
@@ -82,12 +82,7 @@ Exports a Bluejay configuration bundle as a BaC payload, with all `bluejay_as_co
 | root_type | string | One of `simulation`, `agent`, `digital-human`, `custom-metric`. |
 | root_id | string | The Bluejay ID (or `bluejay_as_code_id` UUID) of the root entity. |
 
-**Query parameters:**
-| Name | Type | Description |
-|------|------|-------------|
-| format | string | Optional. The response is YAML by default. `json` returns JSON until it is deprecated. |
-
-**Response:** Full BaC payload with `bluejay_as_code_id` populated on every entity.
+**Response:** Full BaC payload as YAML with `bluejay_as_code_id` populated on every entity.
 
 **Usage pattern:** For most workflows, root on `simulation`. It pulls the simulation, its agent, every linked Digital Human, and every associated custom metric in one call. Pull once to bootstrap your config file, then commit the returned IDs. They are your source of truth going forward.
 
@@ -98,7 +93,7 @@ def pull_bluejay_as_code(root_id: str, api_key: str, root_type: str = "simulatio
     # root_type can also be "agent", "digital-human", or "custom-metric"
     url = f"https://api.getbluejay.ai/v1/bluejay-as-code/{root_type}/{root_id}"
     headers = {"X-API-Key": api_key}
-    response = requests.get(url, headers=headers, params={"format": "yaml"})
+    response = requests.get(url, headers=headers)
     response.raise_for_status()
     return response.text  # write this to the payload file as is
 ```
@@ -110,7 +105,7 @@ def pull_bluejay_as_code(root_id: str, api_key: str, root_type: str = "simulatio
 Applies a BaC payload to Bluejay. Each entity is matched by `bluejay_as_code_id` and created, updated, or left untouched depending on whether it exists and whether its fields have changed. The endpoint is the same regardless of which root_type was used to pull the bundle.
 
 **Auth:** `X-API-Key` header
-**Content-Type:** application/yaml (with any other Content-Type the body is read as JSON, so a YAML body fails)
+**Content-Type:** application/yaml (any other Content-Type returns HTTP 415)
 **Body:** the YAML file contents, sent as raw bytes. With curl use `--data-binary @file.yaml`, never `--data`, which strips line breaks.
 **Response:** always JSON.
 
@@ -174,7 +169,6 @@ SIM_ID   = "your-simulation-uuid"
 pulled = requests.get(
     f"{BASE_URL}/bluejay-as-code/simulation/{SIM_ID}",
     headers={"X-API-Key": API_KEY},
-    params={"format": "yaml"},
 ).text
 payload = yaml.safe_load(pulled)
 

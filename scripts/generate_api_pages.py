@@ -274,7 +274,7 @@ def example(spec, schema, depth=0, seen=(), name=""):
 
 def body_schema(op):
     content = (op.get("requestBody") or {}).get("content", {})
-    for ctype in ("application/json", "multipart/form-data", "application/x-www-form-urlencoded"):
+    for ctype in ("application/json", "application/yaml", "multipart/form-data", "application/x-www-form-urlencoded"):
         if ctype in content:
             return ctype, content[ctype].get("schema", {}), bool(op["requestBody"].get("required"))
     return None, None, False
@@ -300,6 +300,10 @@ def curl(spec, method, path, op):
         lines.append("  --header 'Content-Type: application/json' \\")
         body = json.dumps(example(spec, schema), indent=2)
         lines.append("  --data '" + body.replace("'", "'\\''").replace("\n", "\n  ") + "'")
+    elif ctype == "application/yaml":
+        lines[-1] += " \\"
+        lines.append("  --header 'Content-Type: application/yaml' \\")
+        lines.append("  --data-binary @payload.yaml")
     elif ctype == "multipart/form-data":
         resolved, _ = resolve(spec, schema)
         fields = list(resolved.get("properties", {}).items())
@@ -308,6 +312,16 @@ def curl(spec, method, path, op):
             is_file = type_label(spec, s).startswith("file")
             lines.append(f"  --form '{name}=@/path/to/file'" if is_file else f"  --form {name}=<{name}>")
     return "\n".join(lines)
+
+
+def to_yaml(value, indent=0):
+    pad = "  " * indent
+    if isinstance(value, dict) and value:
+        return "\n".join(f"{pad}{k}:" + (f"\n{to_yaml(v, indent + 1)}" if isinstance(v, (dict, list)) and v else f" {to_yaml(v).strip()}")
+                         for k, v in value.items())
+    if isinstance(value, list) and value:
+        return "\n".join(f"{pad}- " + to_yaml(v, indent + 1).lstrip() for v in value)
+    return pad + json.dumps(value, ensure_ascii=False)
 
 
 def table(rows):
@@ -344,7 +358,8 @@ def generate(spec, method, path, op):
     code, resp = success(op)
     resp_schema = None
     if resp:
-        resp_json = resp.get("content", {}).get("application/json")
+        resp_ctype = next((c for c in ("application/json", "application/yaml") if c in resp.get("content", {})), None)
+        resp_json = resp["content"][resp_ctype] if resp_ctype else None
         resp_schema = (resp_json or {}).get("schema")
         parts += [f"## Response", ""]
         if resp_schema:
@@ -371,7 +386,11 @@ def generate(spec, method, path, op):
         parts += [""]
     parts += ["## Example request", "", "```bash", curl(spec, method, path, op), "```", ""]
     if resp_schema:
-        parts += ["## Example response", "", "```json " + code, json.dumps(example(spec, resp_schema), indent=2), "```", ""]
+        sample = example(spec, resp_schema)
+        if resp_ctype == "application/yaml":
+            parts += ["## Example response", "", "```yaml " + code, to_yaml(sample), "```", ""]
+        else:
+            parts += ["## Example response", "", "```json " + code, json.dumps(sample, indent=2), "```", ""]
     parts.append(END)
     return "\n".join(parts)
 
