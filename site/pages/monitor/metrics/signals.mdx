@@ -1,0 +1,40 @@
+---
+title: "Signals"
+description: "Built-in checks pinned to the moment they happened."
+---
+
+Add a signal from the metrics library to check every conversation for a known problem, such as an early hangup or a TTS glitch. Each one is off until you add it.
+
+| Metric | What it checks | Runs on |
+| --- | --- | --- |
+| **Early Hangup** | The caller hung up within 10 seconds. | Voice |
+| **Slow Chat Replies** | How many agent replies came more than 10 seconds after the customer wrote. | Chat |
+| **STT Latency**, **LLM Latency**, **TTS Latency** | Average time to transcribe the caller, to the model's first token, and to the first audio, in ms. | Voice agents that send [traces](/monitor/traces) from LiveKit Agents |
+| **TTS Artifacts** | An agent turn has a glitch a caller would notice, such as a stutter, a cut-off word, or a sudden jump in speed or pitch. A voice that sounds synthetic the whole call is not flagged. | Voice |
+| **Mistranscription** | A caller turn was transcribed with a different meaning than what was said, such as a wrong number, name or yes/no. | Production voice conversations |
+| **Sentiment Trajectory** | Whether the caller ended `improved`, `steady` or `worsened`, with the emotion of each caller turn and the agent turn that made it worse. | Voice and chat |
+
+TTS Artifacts, Mistranscription and Sentiment Trajectory are scored by a model and can be wrong. A model that fails leaves the metric empty rather than guessing.
+
+## Moments
+
+Signals and built-in judges record where in the conversation each finding happened, in `metadata.moments` on the metric's entry. Select a moment on the conversation to jump the recording and transcript to it.
+
+```json
+{
+  "metric_name": "tts_artifacts",
+  "value": true,
+  "metadata": {
+    "moments": [
+      { "start_ms": 18347, "end_ms": 18347, "source": "transcript", "turn_index": 4 }
+    ]
+  }
+}
+```
+
+- `start_ms` and `end_ms` count from the start of the conversation.
+- `source` is `signal` for a measured event, `transcript` for a turn a model cited, or `span` for a trace span.
+- `turn_index` is the transcript turn the moment falls in. `span_id` is the narrowest trace span around it, when the conversation has a trace.
+- `details` carries the event's own fields, such as a tool error's message.
+
+A model's citation is kept only when it is the start of a real turn. A "no" answer has no moments.
