@@ -5,41 +5,59 @@ description: "Test your agent under many conversations at once."
 
 Run a load test before a launch or a busy period, to see how your agent and your telephony hold up when many customers contact it at once.
 
-## Launch a load test
+<img src="/images/load-testing.png" alt="The traffic step of a new load test, with the start time, the three numbers and the concurrency graph" />
+
+## Schedule a load test
+
+Open **Load Testing** and select **Create**. A new load test has three steps.
 
 <Steps>
-  <Step title="Select the card">
-    [Create a simulation](/test/simulations/create) and select the **Load Testing** card.
-
-    <img src="/images/create-simulation-card-load-testing.png" alt="Load Testing card in the Create Simulation type picker" />
-    <img src="/images/create-simulation-card-load-testing-dark.png" alt="Load Testing card in the Create Simulation type picker" />
+  <Step title="Name it and pick the agent">
+    The agent must be a voice agent with a phone number or a SIP address.
   </Step>
-  <Step title="Set the number of calls">
-    Each call is one Digital Human.
+  <Step title="Set up the Digital Human">
+    Pick who talks to your agent.
 
-    <img src="/images/load-testing.png" alt="The Load Testing General tab with Number of calls set to 25" />
-    <img src="/images/load-testing-dark.png" alt="The Load Testing General tab with Number of calls set to 25" />
+    - **Scripted digital human** says your steps in order. It uses no AI, so it costs the least and the most can run at the same time.
+    - **Full digital human** talks in its own words from an intent. It uses AI, so it costs more and fewer can run at the same time.
+
+    A test can have up to 3 callers of the same kind. **Volume split** sets the share of the conversations each one takes.
   </Step>
-  <Step title="Set the load">
-    On the **Simulation Settings** tab, set **Max concurrent conversations** to the load you want to test.
+  <Step title="Set the traffic">
+    Pick a start time, then set how many conversations to run, how long each one lasts, and how long the whole test lasts. The graph shows how many conversations run at the same time, and the red line is the most you can run at your start time.
+
+    - To lower the peak without dropping conversations, make the test longer.
+    - To make the traffic rise and fall, select **Add increment** or click the graph to split it, then drag a dot up or down.
   </Step>
 </Steps>
 
-## How it differs from a normal simulation
+**Start a practice run** starts 2 conversations right away, so you can check that your agent answers and your script works before you schedule the full test.
 
-- Bluejay generates one scenario from your agent description: a simple, typical interaction. Every Digital Human in the load test repeats it.
-- The success criteria check only whether the agent's answer is correct and complete, not how fast it was.
-- Bluejay does not generate objectives, intent summaries, or labels for these Digital Humans.
+You can edit or cancel a scheduled test until 30 minutes before it starts. To move it to another time, cancel it and schedule a new one.
+
+## Write a script
+
+Each step of a script is a phrase, DTMF keys, or a silence. The Digital Human plays them in order.
+
+- **Caller speaks first** makes step 1 open the conversation. Turn it off when your agent greets first.
+- A later step can wait for an exact phrase from your agent before it plays.
+
+## Start times and limits
+
+Bluejay holds capacity for your test, so only open times appear. A larger test has fewer open times. The traffic step shows the longest a test can run and the most conversations you can run at once for your start time. To test more, [contact the Bluejay team](https://cal.com/rohanv/15min).
+
+## Credits
+
+The traffic step shows the estimated credits and your balance before you schedule. If your balance cannot cover the estimate and your account does not allow overage, add credits first.
+
+## While the test runs
+
+- Bluejay places a few check conversations just before the start. If none connect, the test does not start, and you can schedule a new time.
+- **Stop test** stops new conversations. Conversations in progress finish, and the report covers everything that ran.
 
 ## Read the results
 
-Results appear like any other simulation. See [Simulation Results](/test/simulations/create#read-the-results).
-
-## Limits
-
-- One load test makes a maximum of 100 Digital Humans. To test more, [contact the Bluejay team](https://cal.com/rohanv/15min).
-- For an outbound agent, you cannot set **Max concurrent conversations** in the app, and Bluejay dials every Digital Human at once. To limit it, set `max_concurrent` with the [Simulation API](/api-reference/endpoint/create-simulation).
-- Your provider can have its own concurrent-call limit. If a call goes over it, the call ends with [`CUSTOMER_CONCURRENCY_LIMIT`](/test/simulations/reference#error-codes).
+When the test completes, the report shows the peak that ran against the peak you scheduled, the failed conversations by cause, and the live conversations for each minute.
 
 ## Related
 
