@@ -1,0 +1,98 @@
+---
+title: "Quality metrics"
+description: "The built-in metrics Bluejay scores on every conversation."
+---
+
+Bluejay scores these metrics without any setup. **Always on** metrics run on every conversation. **Library** metrics are off until you add them from the **Library** tab on the **Metrics** page.
+
+## Outcome
+
+| Metric | Default | What it measures |
+| --- | --- | --- |
+| **Success** | Always on | Whether the conversation achieved its goal. |
+| **Summary** | Always on | Plain-language summary of the conversation. |
+| **Ended By** | Always on | Who ended the conversation: agent or user. |
+| **Early Hangup** | Library | A voice call ended within 10 seconds after the agent spoke, and the agent did not end it. |
+| **Sentiment Trajectory** | Library | Whether the caller ended `improved`, `steady` or `worsened`, with the emotion of each caller turn and the agent turn that made it worse. Voice and chat. |
+
+## Accuracy
+
+| Metric | Default | What it measures |
+| --- | --- | --- |
+| **Hallucination** | Library | The agent stated something its knowledge bases or tools don't support. |
+| **Redundancy** | Library | The agent repeated itself unnecessarily. |
+| **Mistranscription** | Library | A caller turn was transcribed with a different meaning than what was said, such as a wrong number, name or yes/no. Production voice conversations. |
+
+## Speech quality
+
+| Metric | Default | What it measures |
+| --- | --- | --- |
+| **Agent Speaking %** | Always on | Share of the conversation where the agent is talking. |
+| **Agent Audio Clarity, Customer Audio Clarity** | Library | Speech-band clarity of each side's audio, 0 to 100. Higher is clearer. |
+| **Agent Audio Clipping %, Customer Audio Clipping %** | Library | Share of each side's audio in clipped high-amplitude runs. |
+| **Agent Audio Dropouts, Customer Audio Dropouts** | Library | Audio dropouts on each side's channel. |
+| **Agent Dead Air Events** | Library | Silent gaps of 5 seconds or more that the agent owes, confirmed quiet on the agent channel. |
+| **Agent Longest Dead Air (s)** | Library | Longest agent-owed silent gap, in seconds. |
+| **Perceived Agent Loudness, Perceived Customer Loudness** | Library | Integrated loudness (LUFS) of each side's channel. Catches TTS or encoding volume changes. |
+| **Agent Pitch Variability** | Library | Intonation range of agent speech. Low values flag monotone delivery. |
+| **Avg Agent WPM** | Library | Agent speaking rate in words per minute. |
+| **Pronunciation** | Library | Mispronounced words in agent speech. |
+| **TTS Artifacts** | Library | An agent turn has a glitch a caller would notice, such as a stutter, a cut-off word, or a sudden jump in speed or pitch. A voice that sounds synthetic the whole call is not flagged. |
+| **Predicted WER** | Library | Estimated word error rate of your transcript. See [Predicted WER](/monitor/metrics#predicted-wer). |
+| **Predicted Language** | Library | Detected conversation language. |
+
+## Latency and timing
+
+| Metric | Default | What it measures |
+| --- | --- | --- |
+| **Duration** | Always on | Total conversation length. |
+| **Turn Count** | Always on | Number of back-and-forth turns. |
+| **Agent Latency, P95 Agent Latency** | Always on | Mean and 95th-percentile delay between the customer finishing and the agent responding. |
+| **Time to First Agent Utterance** | Always on | How long before the agent first speaks. |
+| **Answer Latency** | Always on | How long the agent took to answer after Bluejay dialed it. Simulated calls. |
+| **Avg STT Latency, Avg LLM Time to First Token, Avg TTS Time to First Audio** | Library | Average time to transcribe the caller, to the model's first token, and to the first audio, in ms. Read from the agent's [traces](/monitor/traces) when they record it, from any framework: LiveKit Agents, ElevenLabs, the OpenTelemetry `gen_ai.response.time_to_first_chunk` attribute, or your own attributes named like `stt_latency_ms`, `time_to_first_token` or `tts_ttfb_ms`. Empty when the trace has no stage timing. |
+| **Slow Chat Replies** | Library | How many agent replies came more than 10 seconds after the customer wrote. Chat. |
+| **Avg Agent Turn Duration** | Library | Average length of an agent turn, in seconds. |
+
+## Conversation behavior
+
+| Metric | Default | What it measures |
+| --- | --- | --- |
+| **Agent Interruption Count** | Always on | Times the agent talked over the customer. |
+| **Customer Interruption Count** | Always on | Times the customer interrupted the agent. |
+| **Avg Agent Words/Turn, Avg Customer Words/Turn** | Library | Average words per turn on each side. |
+| **Tool Errors** | Always on | Tool calls that reported an error, with the error details. |
+| **Provider Errors** | Always on | Provider events reporting a call failure, not counting normal call endings. |
+
+## Customer
+
+| Metric | Default | What it measures |
+| --- | --- | --- |
+| **Predicted Sentiment** | Library | Customer sentiment: positive, neutral or negative. |
+| **Predicted Gender** | Library | Predicted customer gender. |
+| **Predicted Age** | Library | Predicted customer age. |
+
+Hallucination, Redundancy, Mistranscription, TTS Artifacts, Sentiment Trajectory and Predicted Sentiment are scored by a model and can be wrong. A model that fails leaves the metric empty rather than guessing.
+
+## Moments
+
+Built-in metrics record where in the conversation each finding happened, in `metadata.moments` on the metric's entry. Select a moment on the conversation to jump the recording and transcript to it.
+
+```json
+{
+  "metric_name": "tts_artifacts",
+  "value": true,
+  "metadata": {
+    "moments": [
+      { "start_ms": 18347, "end_ms": 18347, "source": "transcript", "turn_index": 4 }
+    ]
+  }
+}
+```
+
+- `start_ms` and `end_ms` count from the start of the conversation.
+- `source` is `event` for a measured event, `transcript` for a turn a model cited, or `span` for a trace span.
+- `turn_index` is the transcript turn the moment falls in. `span_id` is the narrowest trace span around it, when the conversation has a trace.
+- `details` carries the event's own fields, such as a tool error's message.
+
+A model's citation is kept only when it is the start of a real turn. A "no" answer has no moments.
