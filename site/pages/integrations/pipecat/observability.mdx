@@ -1,0 +1,48 @@
+---
+title: "Pipecat Observability"
+description: "Send your Pipecat calls to Bluejay."
+---
+
+Add the Bluejay SDK to your Pipecat bot. Each call then shows up in [Logs](/monitor/logs) with its transcript, audio, and Pipecat's own spans when the pipeline ends. The Pipecat integration is in the Python SDK only.
+
+## Set up
+
+<Steps>
+<Step title="Install the SDK">
+Set `BLUEJAY_API_KEY` as shown in the [quickstart](/sdk/overview#install-manually), then install the Pipecat extra.
+
+```bash
+pip install "bluejay-sdk[pipecat]>=0.5.0"
+```
+</Step>
+<Step title="Add the tap to your pipeline">
+Create the client once at startup. Put the tap right after `transport.output()`, and leave your user and assistant context aggregators in place. The tap uses them to write the transcript.
+
+```python
+from bluejay import BluejayClient
+from pipecat.pipeline.pipeline import Pipeline
+from pipecat.pipeline.worker import PipelineWorker
+
+client = BluejayClient(tracing=True)
+
+# In your bot, after creating the transport, services, and aggregators:
+tap = client.instrument_pipecat(external_agent_id="support-voice")
+pipeline = Pipeline([
+    transport.input(), stt, user_aggregator, llm, tts,
+    transport.output(), tap, assistant_aggregator,
+])
+worker = PipelineWorker(
+    pipeline,
+    enable_tracing=True,
+    conversation_id=tap.session_id,
+)
+```
+
+Set `external_agent_id` to the external ID on your Bluejay agent, or pass `agent_id` with its Bluejay ID. `enable_tracing=True` makes Pipecat send its spans. To skip the audio upload, pass `record_audio=False` to the tap.
+</Step>
+<Step title="Check it works">
+Place a call and end it. Open it in [Logs](/monitor/logs). With a realtime speech model, turn on input transcription so the caller's words show up.
+</Step>
+</Steps>
+
+Next, [test your agent with simulations](/integrations/pipecat/simulations).

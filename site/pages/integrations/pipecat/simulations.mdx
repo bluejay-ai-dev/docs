@@ -1,0 +1,55 @@
+---
+title: "Pipecat Simulations"
+description: "Test your Pipecat Cloud agent with Digital Humans."
+---
+
+Have Digital Humans call the agent you deployed to Pipecat Cloud, with no phone number. For each call, Bluejay starts a session for your agent in a Daily room and joins as the caller.
+
+## Connect Pipecat
+
+<Steps>
+<Step title="Deploy the agent">
+Deploy your agent to Pipecat Cloud with the [Pipecat quickstart](https://docs.pipecat.ai/getting-started/quickstart). Note the agent name in `pcc-deploy.toml`.
+</Step>
+<Step title="Add a public API key">
+In the Pipecat dashboard, open **API Keys** and create a key on the **Public** tab. In Bluejay, open **Settings → Integrations**, choose the **Pipecat** tab, and paste the key. A private key does not work. Bluejay needs a key that starts with `pk_`.
+</Step>
+<Step title="Create the agent">
+Create an Inbound Voice agent with the **Pipecat** connection type, and enter the agent name as **Pipecat Agent Name**. The **Pipecat** connection supports inbound agents only.
+
+<img src="/images/connect-pipecat.png" alt="The Pipecat connection fields with a saved Pipecat API key and a Pipecat agent name" />
+<img src="/images/connect-pipecat-dark.png" alt="The Pipecat connection fields with a saved Pipecat API key and a Pipecat agent name" />
+
+In the agent's **Connection Settings**, two optional fields shape each session:
+
+- **Pipecat Agent Configuration**: JSON that Bluejay sends to your bot as `body` on start.
+- **Pipecat Room Properties**: JSON that Bluejay merges into the Daily room properties.
+</Step>
+</Steps>
+
+## Run a simulation
+
+Create a simulation for the agent, add Digital Humans, and run it. Do it [in the app](/test/simulations/create), or [from code](/sdk/simulations) with the SDK.
+
+## See your trace on each test
+
+If you added [observability](/integrations/pipecat/observability), pass the test ID to the tap. Bluejay adds it to the `body` it sends when it starts your bot. Each test result then shows your agent's [trace](/test/traces) next to its score.
+
+```python
+tap = client.instrument_pipecat(
+    external_agent_id="support-voice",
+    simulation_result_id=args.body.get("X-Simulation-Result-Id"),
+)
+```
+
+On real calls the test ID is empty, so the same code works for both.
+
+Without the SDK, send the trace IDs and tool calls for the test ID to [`/v1/update-simulation-result`](/api-reference/endpoint/update-simulation-result).
+
+## Troubleshooting
+
+| What you see | What to do |
+|---|---|
+| **No Connection** with <Code>PIPECAT&#95;CONNECTION&#95;FAILED</Code> | The Pipecat session stopped before audio started. Make sure the saved key starts with `pk_`. |
+| Run fails at start | Save a Pipecat key, and set **Pipecat Agent Name** on the agent. |
+| No trace on a test result | Pass the test ID as shown in [See your trace on each test](#see-your-trace-on-each-test). |

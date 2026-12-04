@@ -1,0 +1,165 @@
+---
+title: "LiveKit Observability"
+description: "Send your LiveKit calls to Bluejay."
+---
+
+Add the Bluejay SDK to your LiveKit worker. Each call then shows up in [Logs](/monitor/logs) with its transcript, audio, and trace when it ends.
+
+## Set up
+
+<Steps>
+<Step title="Install the SDK">
+Set `BLUEJAY_API_KEY` as shown in the [quickstart](/sdk/overview#install-manually), then install the SDK. Node.js needs LiveKit Agents 1.10.1 or later, and FFmpeg on the worker to upload audio.
+
+<CodeGroup label="Python and Node.js">
+
+```bash title="Python"
+pip install "bluejay-sdk[livekit]>=0.5.0"
+```
+
+```bash title="Node.js"
+# Install the SDK preview tarball first, as shown in the quickstart.
+npm install @livekit/agents
+```
+
+</CodeGroup>
+</Step>
+<Step title="Add one line to your job">
+Call the integration before the session starts.
+
+<CodeGroup label="Python and Node.js">
+
+```python title="Python"
+from bluejay import BluejayClient
+from livekit.agents import Agent, AgentSession, JobContext
+
+client = BluejayClient(tracing=True)
+
+
+async def entrypoint(ctx: JobContext) -> None:
+    session = AgentSession()  # your existing STT, LLM, and TTS settings
+    client.instrument_livekit(ctx, session, external_agent_id="support-voice")
+    await session.start(room=ctx.room, agent=Agent(instructions="You are a helpful support agent."))
+```
+
+```typescript title="Node.js"
+import { BluejayClient } from "@getbluejay/sdk";
+import { instrumentLiveKit } from "@getbluejay/sdk/livekit";
+
+const client = new BluejayClient({ tracing: true });
+
+// In your LiveKit job, start your existing AgentSession through the integration.
+await instrumentLiveKit(client, ctx, session, { externalAgentId: "support-voice" }, {
+  room: ctx.room,
+  agent,
+  record: { audio: true },
+});
+```
+
+</CodeGroup>
+
+Set `external_agent_id` to the external ID on your Bluejay agent. To skip the audio upload, pass `record_audio=False` in Python or `recordAudio: false` in Node.js.
+</Step>
+<Step title="Check it works">
+Place a call and hang up. Open it in [Logs](/monitor/logs).
+</Step>
+</Steps>
+
+Next, [test your agent with simulations](/integrations/livekit/simulations).
+
+## Without the SDK
+
+<AccordionGroup>
+<Accordion title="Send calls from your code">
+
+Send each finished call to [`/v1/evaluate`](/api-reference/endpoint/evaluate) with its trace, so Bluejay sees the system prompt and tool calls.
+
+```python
+import os
+from datetime import datetime, timezone
+
+import httpx
+import opentelemetry.trace as otel_trace
+from livekit.agents import AgentSession, JobContext
+from livekit.agents.telemetry import set_tracer_provider
+from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
+from opentelemetry.sdk import trace as trace_sdk
+from opentelemetry.sdk.resources import SERVICE_NAME, Resource
+from opentelemetry.sdk.trace.export import BatchSpanProcessor
+
+BLUEJAY_API_KEY = os.environ["BLUEJAY_API_KEY"]
+BLUEJAY_AGENT_ID = os.environ["BLUEJAY_AGENT_ID"]
+
+tracer_provider = trace_sdk.TracerProvider(resource=Resource.create({SERVICE_NAME: "my-agent"}))
+tracer_provider.add_span_processor(
+    BatchSpanProcessor(
+        OTLPSpanExporter("https://otlp.getbluejay.ai/v1/traces", headers={"X-API-KEY": BLUEJAY_API_KEY})
+    )
+)
+set_tracer_provider(tracer_provider)
+otel_trace.set_tracer_provider(tracer_provider)
+
+
+async def entrypoint(ctx: JobContext):
+    started_at = datetime.now(timezone.utc)
+    trace_id = format(otel_trace.get_current_span().get_span_context().trace_id, "032x")
+
+    session = AgentSession(...)
+
+    async def send_to_bluejay():
+        transcript = []
+        for item in session.history.items:
+            if item.type != "message" or item.role not in ("assistant", "user") or not item.text_content:
+                continue
+            start = item.metrics.get("started_speaking_at", item.created_at)
+            end = item.metrics.get("stopped_speaking_at", start)
+            transcript.append({
+                "speaker": "AGENT" if item.role == "assistant" else "USER",
+                "utterance": item.text_content,
+                "start_offset_ms": max(0, int((start - started_at.timestamp()) * 1000)),
+                "end_offset_ms": max(0, int((end - started_at.timestamp()) * 1000)),
+            })
+        if not transcript:
+            return
+        tracer_provider.force_flush()
+        async with httpx.AsyncClient(timeout=30) as client:
+            res = await client.post(
+                "https://api.getbluejay.ai/v1/evaluate",
+                json={
+                    "agent_id": BLUEJAY_AGENT_ID,
+                    "start_time_utc": started_at.isoformat(),
+                    "participants": [{"role": "AGENT"}, {"role": "USER"}],
+                    "transcript": transcript,
+                    "trace_ids": [trace_id],
+                },
+                headers={"X-API-Key": BLUEJAY_API_KEY},
+            )
+            res.raise_for_status()
+
+    ctx.add_shutdown_callback(send_to_bluejay)
+    await session.start(...)
+```
+
+If you also use the webhook below, set `bluejay.bypass_webhook` so Bluejay does not get each call twice:
+
+```python
+await req.accept(identity="support-bot", attributes={"bluejay.bypass_webhook": "true"})
+```
+
+</Accordion>
+<Accordion title="Send calls with a LiveKit webhook">
+
+A LiveKit webhook sends every call in the project to Bluejay with no code.
+
+<Warning>
+Calls arrive without traces or tool calls. LiveKit can bill you for the egress.
+</Warning>
+
+1. Save your LiveKit keys, then copy the URL from **Settings → Integrations → LiveKit → Show configuration**.
+2. In LiveKit Cloud, add the URL under **Settings > Webhooks**, signed with your API key.
+3. Set `agent_name` in `WorkerOptions`. Bluejay creates an agent for each new [dispatch name](https://docs.livekit.io/agents/build/dispatch/).
+
+<Video src="/videos/livekit-obs-full.mp4" title="livekit-obs-full.mp4" />
+
+</Accordion>
+</AccordionGroup>
