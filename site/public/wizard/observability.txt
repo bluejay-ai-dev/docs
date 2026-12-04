@@ -1,9 +1,4 @@
-Add the Bluejay SDK to this codebase. Bluejay tests and monitors AI agents that talk over voice, chat, or SMS. Do the work end to end: read the code, make the changes, and run the checks at the end. Ask me only for what you cannot find in the code.
-
-## What I want
-
-- Observability: send every production conversation (transcript, model calls, tool calls, and audio for voice) to Bluejay.
-- Simulations: a script I can run locally or in CI that runs my Bluejay simulation and fails when a test fails.
+Add Bluejay observability to this codebase. Bluejay monitors AI agents that talk over voice, chat, or SMS. Send every production conversation (transcript, model calls, tool calls, and audio for voice) to Bluejay. Add only observability. Do not add simulations or anything else. Do the work end to end and ask me only for what you cannot find in the code.
 
 ## SDK facts. Use only these APIs. Do not guess others.
 
@@ -20,7 +15,7 @@ Client:
 - Python asyncio apps: AsyncBluejayClient. Await its API methods and end_session(). turn(), span(), and session() are not awaited.
 - Node.js: import { BluejayClient } from "@getbluejay/sdk"; new BluejayClient({ tracing: true }). API methods return promises.
 
-## Observability. Pick the one path that matches this code.
+## Pick the one path that matches this code
 
 1. LiveKit Agents
    - Python: in the job entrypoint, after creating the AgentSession and before session.start(...), call bluejay.instrument_livekit(ctx, session, external_agent_id=...). It captures turns, spans, and audio, and ends the conversation at hang-up.
@@ -48,25 +43,10 @@ Rules:
 - Short-lived scripts must call bluejay.flush() before they exit.
 - If the code handles health, payment, or other sensitive data, ask me whether to turn on redaction: client = BluejayClient(); client.init_tracing(redact_pii=True).
 
-## Simulations
-
-API facts:
-- client.simulations.run(simulation_id="...") takes the ID as a string. It returns simulation_run_id and run_url as soon as the run is queued.
-- client.simulation_results.list(simulation_run_id, limit=100, offset=0) returns simulation_run with status ("RUNNING" or "COMPLETED"), tests_passed, tests_failed, total_tests, and success_rate. Each item in simulation_results has metrics, a list with name, value, and reasoning.
-- To create objects from code:
-  - client.custom_metrics.create(metrics=[models.CreateMetricRequest(name=..., response_type="pass_fail", prompt=..., agent_ids=[int(agent_id)])]).metrics[0].id
-  - client.simulations.create(agent_id=str(agent_id), name=..., max_call_duration=5, selected_custom_metrics=[metric_id]).simulation_id, which is a number
-  - client.digital_humans.create(simulation_ids=[simulation_id], digital_humans=[models.DigitalHumanRequestData(name=..., intent=..., success_criteria=...)]). Check the errors field of the response.
-
-What to build:
-- A script, such as scripts/run_bluejay_simulation.py, that reads BLUEJAY_SIMULATION_ID, queues the run, polls every 15 seconds with a 30 minute timeout, prints run_url, the pass count, and the reasoning of each failed metric, and exits with code 1 if any test failed.
-- If the repository has CI config, add an opt-in job that runs the script with BLUEJAY_API_KEY and BLUEJAY_SIMULATION_ID from CI secrets.
-- Do not run the script without asking me. Each run places real test calls and uses credits.
-
 ## Check your work
 
 - Install dependencies and run the project's lint, type check, and tests.
-- For observability, run the app or one test conversation and confirm the SDK logs no errors. Tell me to open Logs in Bluejay to see it.
+- Run the app or one test conversation and confirm the SDK logs no errors. Tell me to open Logs in Bluejay to see it.
 - Finish with a list of the files you changed and the environment variables I need to set.
 
-Full docs: https://docs.getbluejay.ai/sdk/overview
+Full docs: https://docs.getbluejay.ai/sdk/observability

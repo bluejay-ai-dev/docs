@@ -1,10 +1,10 @@
 #!/bin/sh
 # Bluejay SDK setup. Starts the coding agent installed on this machine with the Bluejay setup prompt.
-# Usage: curl -fsSL https://docs.getbluejay.ai/wizard/setup.txt | sh
-#        curl -fsSL https://docs.getbluejay.ai/wizard/setup.txt | sh -s -- --simulations --python
+# Usage: curl -fsSL https://docs.getbluejay.ai/wizard/setup.txt | sh -s -- observability
+#        curl -fsSL https://docs.getbluejay.ai/wizard/setup.txt | sh -s -- simulations
 set -eu
 
-PROMPT_URL="${BLUEJAY_PROMPT_URL:-https://docs.getbluejay.ai/wizard/prompt.txt}"
+PROMPT_BASE_URL="${BLUEJAY_PROMPT_BASE_URL:-https://docs.getbluejay.ai/wizard}"
 API_KEYS_URL="https://app.getbluejay.ai/settings/api-keys"
 MANUAL_URL="https://docs.getbluejay.ai/sdk/overview#install-manually"
 SUPPORTED_AGENTS="claude codex cursor-agent gemini"
@@ -16,10 +16,12 @@ usage() {
   cat <<EOF
 Bluejay SDK setup
 
+Usage: sh setup.txt <observability|simulations> [options]
+
+  observability       trace your agent's production conversations
+  simulations         add a script that runs your Bluejay simulation and fails on a failed test
+
 Options:
-  --observability     only trace production conversations
-  --simulations       only add a script that runs a Bluejay simulation
-  --python, --node    pick the SDK language instead of detecting it
   --agent NAME        use this coding agent: claude, codex, cursor-agent or gemini
   -y, --yes           skip the confirmation
   -h, --help          show this help
@@ -67,17 +69,6 @@ save_api_key() {
   fi
 }
 
-scope_note() {
-  note=""
-  if [ -n "$goals" ]; then
-    note="Only do these goals from \"What I want\":$goals."
-  fi
-  if [ -n "$language" ]; then
-    note="$note Use the $language SDK."
-  fi
-  [ -z "$note" ] || printf '\n## Scope for this run\n\n%s\n' "$note"
-}
-
 start_agent() {
   case "$agent" in
     claude) exec claude "$prompt" ;;
@@ -89,16 +80,12 @@ start_agent() {
 }
 
 main() {
-  goals=""
-  language=""
+  capability=""
   agent=""
   skip_confirm=""
   while [ $# -gt 0 ]; do
     case "$1" in
-      --observability) goals="$goals observability" ;;
-      --simulations) goals="$goals simulations" ;;
-      --python) language="Python" ;;
-      --node) language="Node.js" ;;
+      observability|simulations) capability="$1" ;;
       --agent) [ $# -ge 2 ] || die "--agent needs a name"; agent="$2"; shift ;;
       -y|--yes) skip_confirm=1 ;;
       -h|--help) usage; exit 0 ;;
@@ -107,6 +94,7 @@ main() {
     shift
   done
 
+  [ -n "$capability" ] || { usage >&2; die "say what to set up: observability or simulations"; }
   command -v curl >/dev/null 2>&1 || die "curl is required"
   # piped through sh, stdin is this script, so prompts and the agent read the terminal instead
   if [ ! -t 0 ]; then
@@ -125,7 +113,7 @@ main() {
     die "$agent is not installed"
   fi
 
-  say "Bluejay will start $agent in $(pwd) to add the SDK. $agent asks before it changes files."
+  say "Bluejay will start $agent in $(pwd) to set up $capability. $agent asks before it changes files."
   if [ -z "$skip_confirm" ]; then
     printf 'Continue? [Y/n] '
     read -r answer || answer="n"
@@ -134,8 +122,8 @@ main() {
 
   has_api_key || save_api_key
 
-  prompt="$(curl -fsSL "$PROMPT_URL")" || die "could not download the setup prompt from $PROMPT_URL"
-  prompt="$prompt$(scope_note)"
+  prompt_url="$PROMPT_BASE_URL/$capability.txt"
+  prompt="$(curl -fsSL "$prompt_url")" || die "could not download the setup prompt from $prompt_url"
   start_agent
 }
 
