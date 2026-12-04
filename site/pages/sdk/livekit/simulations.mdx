@@ -7,27 +7,56 @@ Have Digital Humans call your LiveKit worker and score each call. Bluejay create
 
 ## Connect LiveKit
 
+The SDK in your worker only sends data out. To test, Bluejay places the calls itself, so it needs to reach your LiveKit project and know which worker to dispatch.
+
 <Steps>
 <Step title="Save the LiveKit keys">
-In LiveKit Cloud, copy the API key, API secret, and server URL from **Settings > API keys**. Paste them in Bluejay under **Settings → Integrations → LiveKit**. Skip this step if you use a [token webhook](#token-webhook).
+In LiveKit Cloud, copy the API key, API secret, and server URL from **Settings > API keys**. Paste them in Bluejay under **Settings → Integrations → LiveKit**. You do this once. Skip it if you use a [token webhook](#token-webhook).
 </Step>
 <Step title="Create the agent">
-Create a Voice agent with the **LiveKit** connection type. Set **LiveKit Agent Name** to your worker's registered name. Leave it empty only with automatic dispatch.
+Create a LiveKit agent in Bluejay. Set `livekit_agent_name` to your worker's registered name, and `external_agent_id` to the ID your worker sends with observability.
 
-<img src="/images/connect-livekit.png" alt="The LiveKit connection fields with saved LiveKit credentials, an agent name, a customer tool topic, and metadata JSON" />
-<img src="/images/connect-livekit-dark.png" alt="The LiveKit connection fields with saved LiveKit credentials, an agent name, a customer tool topic, and metadata JSON" />
-</Step>
-<Step title="Choose the authentication">
-Set **Authentication** in the agent's **Connection Settings**:
+<CodeGroup label="Python and Node.js">
 
-- **API Key**: Bluejay creates the room token with your saved keys.
-- **Token Webhook**: your server creates the room token. Put the full header value, such as `Bearer <token>`, in **Authorization Header (Optional)**.
+```python title="Python"
+from bluejay import BluejayClient
 
-Bluejay sends **LiveKit Metadata** to your agent as the job metadata, with each Digital Human's `livekit_metadata` merged in.
+client = BluejayClient()
+agent = client.agents.create(
+    name="Support voice",
+    system_prompt="You are a helpful support agent.",
+    goals=["Answer support questions"],
+    mode="VOICE",
+    type="INBOUND",
+    connection_type="LIVEKIT",
+    livekit_agent_name="your-agent",
+    external_agent_id="support-voice",
+)
+print("BLUEJAY_AGENT_ID:", agent.agent_id)
+```
+
+```typescript title="Node.js"
+import { BluejayClient } from "@getbluejay/sdk";
+
+const client = new BluejayClient();
+const agent = await client.agents.create({
+  name: "Support voice",
+  system_prompt: "You are a helpful support agent.",
+  goals: ["Answer support questions"],
+  mode: "VOICE",
+  type: "INBOUND",
+  connection_type: "LIVEKIT",
+  livekit_agent_name: "your-agent",
+  external_agent_id: "support-voice",
+});
+console.log("BLUEJAY_AGENT_ID:", agent.agent_id);
+```
+
+</CodeGroup>
+
+To create it in the app instead, choose the **LiveKit** connection type. For a token webhook, also set `livekit_token_webhook_url`. Bluejay sends `livekit_metadata` to your worker as the job metadata.
 </Step>
 </Steps>
-
-<Video src="/videos/connection-settings.mp4" title="connection-settings.mp4" />
 
 ## Run a simulation
 

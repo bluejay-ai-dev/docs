@@ -7,23 +7,36 @@ Have Digital Humans call the agent you deployed to Pipecat Cloud, with no phone 
 
 ## Connect Pipecat
 
+The SDK in your bot only sends data out. To test, Bluejay starts the sessions itself, so it needs a Pipecat Cloud key and the name of your deployed agent.
+
 <Steps>
 <Step title="Deploy the agent">
 Deploy your agent to Pipecat Cloud with the [Pipecat quickstart](https://docs.pipecat.ai/getting-started/quickstart). Note the agent name in `pcc-deploy.toml`.
 </Step>
-<Step title="Add a public API key">
-In the Pipecat dashboard, open **API Keys** and create a key on the **Public** tab. In Bluejay, open **Settings → Integrations**, choose the **Pipecat** tab, and paste the key. A private key does not work. Bluejay needs a key that starts with `pk_`.
+<Step title="Save a public API key">
+In the Pipecat dashboard, open **API Keys** and create a key on the **Public** tab. Paste it in Bluejay under **Settings → Integrations → Pipecat**. You do this once. Bluejay needs a key that starts with `pk_`.
 </Step>
 <Step title="Create the agent">
-Create an Inbound Voice agent with the **Pipecat** connection type, and enter the agent name as **Pipecat Agent Name**. The **Pipecat** connection supports inbound agents only.
+Create a Pipecat agent in Bluejay. Set `pipecat_agent_name` to your deployed agent's name, and `external_agent_id` to the ID your bot sends with observability.
 
-<img src="/images/connect-pipecat.png" alt="The Pipecat connection fields with a saved Pipecat API key and a Pipecat agent name" />
-<img src="/images/connect-pipecat-dark.png" alt="The Pipecat connection fields with a saved Pipecat API key and a Pipecat agent name" />
+```python
+from bluejay import BluejayClient
 
-In the agent's **Connection Settings**, two optional fields shape each session:
+client = BluejayClient()
+agent = client.agents.create(
+    name="Support voice",
+    system_prompt="You are a helpful support agent.",
+    goals=["Answer support questions"],
+    mode="VOICE",
+    type="INBOUND",
+    connection_type="PIPECAT",
+    pipecat_agent_name="your-agent",
+    external_agent_id="support-voice",
+)
+print("BLUEJAY_AGENT_ID:", agent.agent_id)
+```
 
-- **Pipecat Agent Configuration**: JSON that Bluejay sends to your bot as `body` on start.
-- **Pipecat Room Properties**: JSON that Bluejay merges into the Daily room properties.
+To create it in the app instead, choose the **Pipecat** connection type. `pipecat_agent_configuration` is JSON that Bluejay sends to your bot as `body` on start. `pipecat_room_properties` is merged into the Daily room properties.
 </Step>
 </Steps>
 
