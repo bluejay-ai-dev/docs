@@ -3,62 +3,81 @@ title: "Traces"
 description: "See why your agent failed in production."
 ---
 
-Bluejay accepts OpenTelemetry traces and shows each trace next to the production conversation that you link it to.
-
-If you are linking traces to simulation results, see [Traces](/test/traces).
+A trace shows what your agent did in one conversation: each model call, tool call, and step, with its timing, tokens, and cost. Bluejay shows it next to the conversation in [Logs](/monitor/logs).
 
 <img src="/images/traces-list.png" alt="The Traces list with one row for each trace, showing its name and ID, a link to the call it belongs to, status or error count, duration, spans, tokens, estimated cost, model, and service" />
 <img src="/images/traces-list-dark.png" alt="The Traces list with one row for each trace, showing its name and ID, a link to the call it belongs to, status or error count, duration, spans, tokens, estimated cost, model, and service" />
 
-## Export traces to Bluejay
+## Send traces with the SDK
 
-Bluejay accepts traces from any OpenTelemetry-compatible library, for example OpenInference, OpenLLMetry, or Langfuse. Using a voice framework? Its [integration page](/integrations/phone-number) can show a framework-specific setup.
+Turn on tracing and wrap each conversation in a session. Model calls inside the session are traced for you.
 
-<Steps>
-  <Step title="Get an API key">
-    Create one as described in [Get an API key](/api-reference/introduction#make-your-first-request).
-  </Step>
-  <Step title="Install the packages">
-    ```bash
-    pip install opentelemetry-sdk opentelemetry-exporter-otlp-proto-http opentelemetry-instrumentation-openai
-    ```
-  </Step>
-  <Step title="Point the exporter at Bluejay">
-    Send spans over OTLP HTTP to `https://otlp.getbluejay.ai/v1/traces`, with your API key in the `X-API-KEY` header:
+<CodeGroup label="Python and Node.js">
 
-    ```python
-    from opentelemetry.sdk import trace as trace_sdk
-    from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
-    from opentelemetry.sdk.trace.export import SimpleSpanProcessor
-    from opentelemetry.sdk.resources import SERVICE_NAME, Resource
+```python title="Python"
+from bluejay import BluejayClient
+from openai import OpenAI
 
-    tracer_provider = trace_sdk.TracerProvider(
-        resource=Resource.create({SERVICE_NAME: "<your_service_name>"})
+client = BluejayClient(tracing=True)
+openai_client = OpenAI()
+
+with client.session("chat-123", external_agent_id="support-chat"):
+    client.turn("USER", "What are your opening hours?")
+    response = openai_client.chat.completions.create(
+        model="gpt-4o-mini",
+        messages=[{"role": "user", "content": "What are your opening hours?"}],
     )
-    tracer_provider.add_span_processor(SimpleSpanProcessor(OTLPSpanExporter(
-        "https://otlp.getbluejay.ai/v1/traces",
-        headers={"X-API-KEY": "<BLUEJAY_API_KEY>"},
-    )))
-    ```
-  </Step>
-  <Step title="Instrument your LLM client">
-    For example, the OpenAI client:
+    client.turn("AGENT", response.choices[0].message.content or "")
+```
 
-    ```python
-    from opentelemetry.instrumentation.openai import OpenAIInstrumentor
-    OpenAIInstrumentor().instrument(tracer_provider=tracer_provider)
-    ```
-  </Step>
-</Steps>
+```typescript title="Node.js"
+import { BluejayClient } from "@getbluejay/sdk";
 
-## Link a trace
+const client = new BluejayClient({ tracing: true });
+const { OpenAI } = await import("openai");
+const openai = new OpenAI();
 
-To show a trace next to its conversation, add the conversation's `trace_id` to your [`POST /v1/evaluate`](/api-reference/endpoint/evaluate) request. The SDK links traces when you capture the conversation using a [session or a voice integration](/sdk/observability).
+await client.session({ sessionId: "chat-123", externalAgentId: "support-chat" }, async () => {
+  client.turn("USER", "What are your opening hours?");
+  const response = await openai.chat.completions.create({
+    model: "gpt-4o-mini",
+    messages: [{ role: "user", content: "What are your opening hours?" }],
+  });
+  client.turn("AGENT", response.choices[0].message.content ?? "");
+});
+```
+
+</CodeGroup>
+
+- **LiveKit or Pipecat:** add one line instead. See [LiveKit](/sdk/livekit/observability) or [Pipecat](/sdk/pipecat/observability).
+- **Your own tools and steps:** wrap them with `observe()` or `span()`. See [Add model and tool details](/sdk/observability#add-model-and-tool-details).
+- **Other model providers:** see [OpenAI](/sdk/openai), [Anthropic](/sdk/anthropic), [Gemini](/sdk/gemini), or [Bedrock](/sdk/bedrock).
+
+For SMS, custom voice, and redaction, see [Observe Your Agent](/sdk/observability).
+
+## Use OpenTelemetry instead
+
+If your app already sends OpenTelemetry traces, for example from OpenInference or OpenLLMetry, point an OTLP HTTP exporter at Bluejay:
+
+```python
+import os
+
+from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.export import BatchSpanProcessor
+
+tracer_provider = TracerProvider()
+tracer_provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter(
+    "https://otlp.getbluejay.ai/v1/traces",
+    headers={"X-API-KEY": os.environ["BLUEJAY_API_KEY"]},
+)))
+```
+
+Then add the trace IDs to the conversation's [`POST /v1/evaluate`](/api-reference/endpoint/evaluate) request as `trace_ids`, so the trace shows next to it.
 
 ## Related
 
+- [Traces for simulations](/test/traces)
 - [Traces API](/api-reference/endpoint/list-traces)
 - [Traces MCP tools](/mcp/monitoring-tools#monitor)
-- [Logs](/monitor/logs)
-- [Tool Calls, Events, and Metadata](/monitor/metrics#tool-calls-events-and-metadata)
 - [Trace metric](/monitor/metrics/deterministic#trace)
