@@ -12,7 +12,7 @@ Set `BLUEJAY_API_KEY` as shown in the [quickstart](/sdk/overview). Install the L
 <CodeGroup label="Python and TypeScript examples">
 
 ```bash title="Python"
-pip install "bluejay-sdk[livekit]>=0.4.0"
+pip install "bluejay-sdk[livekit]>=0.5.0"
 ```
 
 ```bash title="TypeScript"
@@ -28,12 +28,15 @@ Create the client once at startup. In your existing LiveKit job, attach Bluejay 
 
 ```python title="Python"
 from bluejay import BluejayClient
+from livekit.agents import Agent, AgentSession, JobContext
 
 client = BluejayClient(tracing=True)
 
-# In your LiveKit job, after creating the AgentSession:
-client.instrument_livekit(ctx, session, external_agent_id="support-voice")
-await session.start(room=ctx.room, agent=SupportAgent())
+
+async def entrypoint(ctx: JobContext) -> None:
+    session = AgentSession()  # your existing STT, LLM, and TTS settings
+    client.instrument_livekit(ctx, session, external_agent_id="support-voice")
+    await session.start(room=ctx.room, agent=Agent(instructions="You are a helpful support agent."))
 ```
 
 ```typescript title="TypeScript"

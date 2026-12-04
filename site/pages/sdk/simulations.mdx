@@ -1,23 +1,221 @@
 ---
 title: "Run Simulations"
-description: "Queue a simulation, read the results, and attach agent traces."
+description: "Create, run, and score a simulation from code."
 ---
 
-Run an existing simulation from Python or Node.js and use its run ID to read the results. The SDK can queue tests from a script or CI. It can also attach traces from the agent under test to the simulation result.
+Test your agent from a script or a CI job. The example below creates a custom metric, a simulation, and two Digital Humans, runs them against your agent, and prints each score.
 
-## Queue a run
+## Before you start
 
-[Connect your agent](/integrations/overview) and [create a simulation](/test/simulations/create) in Bluejay. Copy the simulation ID from the simulation page.
+1. Install the SDK and set `BLUEJAY_API_KEY` as shown in the [quickstart](/sdk/overview).
+2. [Connect your agent](/integrations/overview) in Bluejay, so a simulation can reach it.
+3. Set `BLUEJAY_AGENT_ID` to the agent's Bluejay ID. To find it, run `client.agents.list()` and print each agent's `id` and `name`.
+
+```bash
+export BLUEJAY_AGENT_ID="123"
+```
+
+## Create, run, and score a simulation
+
+Save this as one file and run it. Each run places real test calls, so it uses credits.
 
 <CodeGroup label="Python and TypeScript examples">
 
 ```python title="Python"
+import os
+import time
+
+from bluejay import BluejayClient, models
+
+client = BluejayClient()
+agent_id = os.environ["BLUEJAY_AGENT_ID"]
+
+# 1. A custom metric scores each conversation
+metric = client.custom_metrics.create(
+    metrics=[
+        models.CreateMetricRequest(
+            name="Confirms the booking",
+            response_type="pass_fail",
+            prompt="Pass if the agent reads back the date and time of the booking before the call ends. Otherwise fail.",
+            agent_ids=[int(agent_id)],
+        )
+    ]
+).metrics[0]
+
+# 2. A simulation holds the test cases and the run settings
+simulation = client.simulations.create(
+    agent_id=agent_id,
+    name="Appointment booking",
+    max_call_duration=5,
+    selected_custom_metrics=[metric.id],
+)
+
+# 3. Each Digital Human is one test case
+created = client.digital_humans.create(
+    simulation_ids=[simulation.simulation_id],
+    digital_humans=[
+        models.DigitalHumanRequestData(
+            name="Books a cleaning",
+            intent="Wants to book a teeth cleaning next Tuesday afternoon.",
+            success_criteria="The agent books a Tuesday afternoon slot.",
+        ),
+        models.DigitalHumanRequestData(
+            name="Reschedules",
+            role_description="Busy parent calling from the car.",
+            intent="Needs to move Friday's appointment to next week.",
+            success_criteria="The agent finds the appointment and moves it.",
+        ),
+    ],
+)
+if created.errors:
+    raise RuntimeError(f"Some Digital Humans were rejected: {created.errors}")
+
+# 4. Queue the run
+run = client.simulations.run(simulation_id=str(simulation.simulation_id))
+print("Watch the run:", run.run_url)
+
+# 5. Wait for the scores
+while True:
+    results = client.simulation_results.list(run.simulation_run_id, limit=100)
+    if results.simulation_run.status == "COMPLETED":
+        break
+    time.sleep(15)
+
+print(f"{results.simulation_run.tests_passed} of {results.simulation_run.total_tests} passed")
+for result in results.simulation_results or []:
+    for score in result.metrics or []:
+        print(result.id, score.name, score.value, score.reasoning)
+```
+
+```typescript title="TypeScript"
+import { BluejayClient } from "@getbluejay/sdk";
+
+const client = new BluejayClient();
+const agentId = process.env.BLUEJAY_AGENT_ID!;
+
+// 1. A custom metric scores each conversation
+const { metrics } = await client.customMetrics.create({
+  metrics: [
+    {
+      name: "Confirms the booking",
+      response_type: "pass_fail",
+      prompt: "Pass if the agent reads back the date and time of the booking before the call ends. Otherwise fail.",
+      agent_ids: [Number(agentId)],
+    },
+  ],
+});
+
+// 2. A simulation holds the test cases and the run settings
+const simulation = await client.simulations.create({
+  agent_id: agentId,
+  name: "Appointment booking",
+  max_call_duration: 5,
+  selected_custom_metrics: [metrics[0].id],
+});
+
+// 3. Each Digital Human is one test case
+const created = await client.digitalHumans.create({
+  simulation_ids: [simulation.simulation_id],
+  digital_humans: [
+    {
+      name: "Books a cleaning",
+      intent: "Wants to book a teeth cleaning next Tuesday afternoon.",
+      success_criteria: "The agent books a Tuesday afternoon slot.",
+    },
+    {
+      name: "Reschedules",
+      role_description: "Busy parent calling from the car.",
+      intent: "Needs to move Friday's appointment to next week.",
+      success_criteria: "The agent finds the appointment and moves it.",
+    },
+  ],
+});
+if (created.errors?.length) {
+  throw new Error(`Some Digital Humans were rejected: ${JSON.stringify(created.errors)}`);
+}
+
+// 4. Queue the run
+const run = await client.simulations.run({ simulation_id: String(simulation.simulation_id) });
+console.log("Watch the run:", run.run_url);
+
+// 5. Wait for the scores
+let results = await client.simulationResults.list({ simulation_run_id: run.simulation_run_id, limit: 100 });
+while (results.simulation_run.status !== "COMPLETED") {
+  await new Promise((resolve) => setTimeout(resolve, 15_000));
+  results = await client.simulationResults.list({ simulation_run_id: run.simulation_run_id, limit: 100 });
+}
+
+const summary = results.simulation_run;
+console.log(`${summary.tests_passed} of ${summary.total_tests} passed`);
+for (const result of results.simulation_results ?? []) {
+  for (const score of result.metrics ?? []) {
+    console.log(result.id, score.name, score.value, score.reasoning);
+  }
+}
+```
+
+</CodeGroup>
+
+Steps 1 to 3 create saved objects. Run them once, then reuse the simulation ID in later runs, as shown in [Run an existing simulation](#run-an-existing-simulation).
+
+## What each step does
+
+### 1. Score with a custom metric
+
+A custom metric is one rule an LLM judge checks on every conversation. Keep each metric to one rule, so a failure points at one cause. The metric applies to the agents in `agent_ids`. See [LLM as a Judge](/test/metrics/llm-as-a-judge) for writing the prompt, and [Create metrics](/api-reference/endpoint/create-metrics-v2) for every field.
+
+### 2. Create the simulation
+
+`max_call_duration` is in minutes and caps each test call. `selected_custom_metrics` picks the metrics that score this simulation. Leave it out to use every metric attached to the agent. See [Create simulation](/api-reference/endpoint/create-simulation) for every field.
+
+### 3. Add Digital Humans
+
+Each Digital Human is one caller with one goal.
+
+- `intent` is what the caller wants, in one or two sentences. Do not put scripted behavior here.
+- `success_criteria` is the outcome that passes this one test, written as something the transcript can show.
+- `role_description` is who the caller is, in one short line.
+
+Bluejay checks each item on its own. A rejected item is listed in `errors` by its index, and the others are still created. See [Digital Humans](/test/simulations/digital-humans) for voice, traits, and scripted lines.
+
+### 4. Queue the run
+
+`run()` returns as soon as the run is queued. It runs every Digital Human in the simulation unless you pass `digital_human_ids`. Open `run_url` to watch calls as they happen. See [Queue simulation run](/api-reference/endpoint/queue-simulation-run-v2) for overrides.
+
+<Note>`simulations.create()` returns `simulation_id` as a number. `simulations.run()` takes it as a string. Convert it as the example does.</Note>
+
+### 5. Read the scores
+
+The run status is `RUNNING` until every conversation is scored, then `COMPLETED`. Poll every 15 seconds or more, and stop at your job's timeout.
+
+- `simulation_run` holds the totals, such as `tests_passed`, `total_tests`, and `success_rate`.
+- Each item in `simulation_results` is one conversation. Its `metrics` list holds each custom metric's `value` and `reasoning`. It also has `transcript` and `audio_url`.
+
+A page holds up to `limit` conversations. Add `limit` to `offset` to read the next page. See [Retrieve simulation results](/api-reference/endpoint/retrieve-simulation-results-v2) for every field.
+
+## Run an existing simulation
+
+In CI, create the simulation once in the app or with the script above. Then queue it by ID and fail the job when a test fails.
+
+<CodeGroup label="Python and TypeScript examples">
+
+```python title="Python"
+import sys
+import time
+
 from bluejay import BluejayClient
 
 client = BluejayClient()
 run = client.simulations.run(simulation_id="YOUR_SIMULATION_ID")
-print(run.simulation_run_id)
-print(run.run_url)
+
+results = client.simulation_results.list(run.simulation_run_id)
+while results.simulation_run.status != "COMPLETED":
+    time.sleep(15)
+    results = client.simulation_results.list(run.simulation_run_id)
+
+summary = results.simulation_run
+print(f"{summary.tests_passed} of {summary.total_tests} passed: {run.run_url}")
+sys.exit(0 if summary.tests_failed == 0 else 1)
 ```
 
 ```typescript title="TypeScript"
@@ -25,44 +223,28 @@ import { BluejayClient } from "@getbluejay/sdk";
 
 const client = new BluejayClient();
 const run = await client.simulations.run({ simulation_id: "YOUR_SIMULATION_ID" });
-console.log(run.simulation_run_id, run.run_url);
+
+let results = await client.simulationResults.list({ simulation_run_id: run.simulation_run_id });
+while (results.simulation_run.status !== "COMPLETED") {
+  await new Promise((resolve) => setTimeout(resolve, 15_000));
+  results = await client.simulationResults.list({ simulation_run_id: run.simulation_run_id });
+}
+
+const summary = results.simulation_run;
+console.log(`${summary.tests_passed} of ${summary.total_tests} passed: ${run.run_url}`);
+process.exit(summary.tests_failed === 0 ? 0 : 1);
 ```
 
 </CodeGroup>
 
-The API returns when the run is queued. The simulation's configured Digital Humans are used unless you pass `digital_human_ids`. See the [queue API](/api-reference/endpoint/queue-simulation-run-v2) for run overrides and SMS requirements.
-
-## Read results
-
-Fetch the results using the run ID. The run can still be `RUNNING`. For automation, poll until `COMPLETED` or until your job times out.
-
-<CodeGroup label="Python and TypeScript examples">
-
-```python title="Python"
-results = client.simulation_results.list(run.simulation_run_id, limit=20)
-print(results.simulation_run.status)
-print(results.simulation_run.success_rate)
-```
-
-```typescript title="TypeScript"
-const results = await client.simulationResults.list({
-  simulation_run_id: run.simulation_run_id,
-  limit: 20,
-});
-console.log(results.simulation_run.status);
-console.log(results.simulation_run.success_rate);
-```
-
-</CodeGroup>
-
-The response includes the run summary and a page of conversations. Increment `offset` by `limit` to read more. For pull request or pipeline reporting, see [CI/CD](/native-integrations/overview). [Results API](/api-reference/endpoint/retrieve-simulation-results-v2)
+For pull request comments and pipeline checks without a script, see [CI/CD](/native-integrations/overview).
 
 ## Attach traces from the agent under test
 
-Enable [observability](/sdk/observability) in the agent process. Use the **simulation result ID for that specific conversation**, not the run ID printed above.
+Enable [observability](/sdk/observability) in the agent process. Use the **simulation result ID for that specific conversation**, not the run ID.
 
 - **LiveKit** reads the result ID from the `X-Simulation-Result-Id` participant attribute. Node.js also checks job metadata. To supply the ID yourself, pass `simulation_result_id` in Python or `simulationResultId` in Node.js. See [Connect LiveKit](/integrations/livekit).
 - **Pipecat** reads it from the start request body in your application. Pass that value as `simulation_result_id` in Python when you create the [tap](/sdk/pipecat).
-- **Custom code** passes the simulation result ID when creating the session and calls `conversation.end()` when the test conversation finishes.
+- **Custom code** passes `simulation_result_id` to `client.session()` and calls `end()` on the session when the test conversation finishes.
 
 Open the completed conversation in the simulation run and inspect its [trace](/test/traces).

@@ -9,11 +9,17 @@ description: "Trace OpenAI SDK calls."
 
 ```python title="Python"
 from bluejay import BluejayClient
+from openai import OpenAI
 
 client = BluejayClient(tracing=True)
+openai_client = OpenAI()
 
 # this call is a span, with the model, prompt, reply, tool calls, tokens, and finish reason
-reply = openai_client.chat.completions.create(model="gpt-4o-mini", messages=messages)
+reply = openai_client.chat.completions.create(
+    model="gpt-4o-mini",
+    messages=[{"role": "user", "content": "Hello"}],
+)
+client.flush()
 ```
 
 ```typescript title="TypeScript"

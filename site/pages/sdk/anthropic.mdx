@@ -8,11 +8,18 @@ description: "Trace Anthropic SDK calls."
 <CodeGroup label="Python and TypeScript examples">
 
 ```python title="Python"
+from anthropic import Anthropic
 from bluejay import BluejayClient
 
 client = BluejayClient(tracing=True)
+anthropic_client = Anthropic()
 
-reply = anthropic_client.messages.create(model="claude-sonnet-4-5", max_tokens=1024, messages=messages)
+reply = anthropic_client.messages.create(
+    model="claude-sonnet-4-5",
+    max_tokens=1024,
+    messages=[{"role": "user", "content": "Hello"}],
+)
+client.flush()
 ```
 
 ```typescript title="TypeScript"
