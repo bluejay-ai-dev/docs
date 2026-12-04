@@ -245,12 +245,10 @@ process.exit(summary.tests_failed === 0 ? 0 : 1);
 
 For pull request comments and pipeline checks without a script, see [CI/CD](/native-integrations/overview).
 
-## Attach traces from the agent under test
+## See your agent's trace on each test
 
-Enable [observability](/sdk/observability) in the agent process. Use the **simulation result ID for that specific conversation**, not the run ID.
+Turn on [observability](/sdk/observability) in your agent. Each test call then shows your agent's [trace](/test/traces) next to its score.
 
-- **LiveKit** reads the result ID from the `X-Simulation-Result-Id` participant attribute. Node.js also checks job metadata. To supply the ID yourself, pass `simulation_result_id` in Python or `simulationResultId` in Node.js. See [Connect LiveKit](/integrations/livekit).
-- **Pipecat** reads it from the start request body in your application. Pass that value as `simulation_result_id` in Python when you create the [tap](/sdk/pipecat).
-- **Custom code** passes `simulation_result_id` to `client.session()` and calls `end()` on the session when the test conversation finishes.
-
-Open the completed conversation in the simulation run and inspect its [trace](/test/traces).
+- **LiveKit:** pass the test ID, as shown on [LiveKit](/sdk/livekit#test-calls).
+- **Pipecat:** pass the test ID, as shown on [Pipecat](/sdk/pipecat#test-calls).
+- **Your own code:** pass the test ID when you open the session, with `client.session(call_id, external_agent_id="support-voice", simulation_result_id=test_id)`.

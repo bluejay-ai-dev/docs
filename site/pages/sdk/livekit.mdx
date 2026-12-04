@@ -3,11 +3,11 @@ title: "LiveKit"
 description: "Capture LiveKit Agents conversations and attach traces to simulations."
 ---
 
-Use the LiveKit integration to capture transcript turns, audio, and native LiveKit spans. Bluejay builds the conversation at hang-up.
+Send each LiveKit call to Bluejay with its transcript, audio, and trace. The call shows up in [Logs](/monitor/logs) when it ends.
 
 ## Set up the SDK
 
-Set `BLUEJAY_API_KEY` as shown in the [quickstart](/sdk/overview). Install the LiveKit extra for Python or LiveKit Agents 1.10.1 or later for Node.js.
+Set `BLUEJAY_API_KEY` as shown in the [quickstart](/sdk/overview), then install the SDK. Node.js needs LiveKit Agents 1.10.1 or later, and FFmpeg on the worker to upload audio.
 
 <CodeGroup label="Python and TypeScript examples">
 
@@ -22,7 +22,7 @@ npm install @livekit/agents
 
 </CodeGroup>
 
-Create the client once at startup. In your existing LiveKit job, attach Bluejay before starting the session.
+Add one line to your LiveKit job, before the session starts.
 
 <CodeGroup label="Python and TypeScript examples">
 
@@ -55,14 +55,25 @@ await instrumentLiveKit(client, ctx, session, { externalAgentId: "support-voice"
 
 </CodeGroup>
 
-Use the external ID configured on your Bluejay agent. You can also pass `agent_id` with its Bluejay ID. The integration uses LiveKit's native model and tool spans. Pass `record_audio=False` if you want spans and transcript without uploading audio.
+Set `external_agent_id` to the external ID on your Bluejay agent. To skip the audio upload, add `record_audio=False`.
 
-## Verify a call
+## Check it works
 
-Place a call and hang up. Open the conversation in [Logs](/monitor/logs) to inspect its transcript, audio, and trace.
+Place a call and hang up. Open it in [Logs](/monitor/logs).
 
-## Attach traces to a simulation
+## Test calls
 
-For Bluejay test calls, the SDK reads the `X-Simulation-Result-Id` participant attribute. If your transport supplies the ID as job metadata or a header, read it there and pass `simulation_result_id` to `instrument_livekit()`. See [Connect LiveKit](/integrations/livekit) for how each transport delivers it, and [Run simulations](/sdk/simulations) to queue a test from Python.
+To show your agent's trace on a Bluejay [simulation](/sdk/simulations) result, pass the test ID that Bluejay puts in the job metadata:
 
-Node.js uses LiveKit’s finalized recording and FFmpeg to upload audio at hang-up. Keep FFmpeg on the worker’s PATH and set LiveKit’s recording options to the categories you want to capture. Set `recordAudio: false` to skip the Bluejay audio upload.
+```python
+import json
+
+metadata = json.loads(ctx.job.metadata or "{}")
+client.instrument_livekit(
+    ctx, session,
+    external_agent_id="support-voice",
+    simulation_result_id=metadata.get("X-Simulation-Result-Id"),
+)
+```
+
+Node.js reads it for you. For phone calls, see [Connect LiveKit](/integrations/livekit).

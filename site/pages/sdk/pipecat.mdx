@@ -53,10 +53,18 @@ worker = PipelineWorker(
 
 Use the external ID configured on your Bluejay agent. You can also pass `agent_id` with its Bluejay ID. The tap goes immediately after `transport.output()`. The worker flag makes Pipecat emit its native spans. Pass `record_audio=False` to the tap if you want spans and transcript without uploading audio.
 
-## Verify a call
+## Check it works
 
-Place a call and end the pipeline. Open the conversation in [Logs](/monitor/logs) to inspect its transcript, audio, and trace. If you're using a realtime speech model, enable input transcription on the model to capture the caller's text.
+Place a call and end it. Open it in [Logs](/monitor/logs). With a realtime speech model, turn on input transcription so the caller's words show up.
 
-## Attach traces to a simulation
+## Test calls
 
-If Bluejay starts your Pipecat Cloud bot, read `X-Simulation-Result-Id` from the start request body and pass it as `simulation_result_id` to `instrument_pipecat()`. See [Connect Pipecat](/integrations/pipecat) for the start request and [Run simulations](/sdk/simulations) to queue a test from Python.
+To show your agent's trace on a Bluejay [simulation](/sdk/simulations) result, pass the test ID that Bluejay sends when it starts your bot:
+
+```python
+# args.body is the JSON Bluejay sends when it starts your bot
+tap = client.instrument_pipecat(
+    external_agent_id="support-voice",
+    simulation_result_id=args.body.get("X-Simulation-Result-Id"),
+)
+```
