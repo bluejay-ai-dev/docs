@@ -1,0 +1,68 @@
+---
+title: "LiveKit Observability"
+description: "Send your LiveKit calls to Bluejay."
+---
+
+Add the Bluejay SDK to your LiveKit worker. Each call then shows up in [Logs](/monitor/logs) with its transcript, audio, and trace when it ends.
+
+## Set up
+
+<Steps>
+<Step title="Install the SDK">
+Set `BLUEJAY_API_KEY` as shown in the [quickstart](/sdk/overview#install-manually), then install the SDK. Node.js needs LiveKit Agents 1.10.1 or later, and FFmpeg on the worker to upload audio.
+
+<CodeGroup label="Python and TypeScript examples">
+
+```bash title="Python"
+pip install "bluejay-sdk[livekit]>=0.5.0"
+```
+
+```bash title="TypeScript"
+# Install the SDK preview tarball first, as shown in the quickstart.
+npm install @livekit/agents
+```
+
+</CodeGroup>
+</Step>
+<Step title="Add one line to your job">
+Call the integration before the session starts.
+
+<CodeGroup label="Python and TypeScript examples">
+
+```python title="Python"
+from bluejay import BluejayClient
+from livekit.agents import Agent, AgentSession, JobContext
+
+client = BluejayClient(tracing=True)
+
+
+async def entrypoint(ctx: JobContext) -> None:
+    session = AgentSession()  # your existing STT, LLM, and TTS settings
+    client.instrument_livekit(ctx, session, external_agent_id="support-voice")
+    await session.start(room=ctx.room, agent=Agent(instructions="You are a helpful support agent."))
+```
+
+```typescript title="TypeScript"
+import { BluejayClient } from "@getbluejay/sdk";
+import { instrumentLiveKit } from "@getbluejay/sdk/livekit";
+
+const client = new BluejayClient({ tracing: true });
+
+// In your LiveKit job, start your existing AgentSession through the integration.
+await instrumentLiveKit(client, ctx, session, { externalAgentId: "support-voice" }, {
+  room: ctx.room,
+  agent,
+  record: { audio: true },
+});
+```
+
+</CodeGroup>
+
+Set `external_agent_id` to the external ID on your Bluejay agent. To skip the audio upload, pass `record_audio=False` in Python or `recordAudio: false` in Node.js.
+</Step>
+<Step title="Check it works">
+Place a call and hang up. Open it in [Logs](/monitor/logs).
+</Step>
+</Steps>
+
+Next, [test your agent with simulations](/sdk/livekit/simulations).
