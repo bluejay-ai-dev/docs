@@ -1,0 +1,57 @@
+---
+title: "GET /v1/digital-human/{digital_human_id}/versions"
+description: "List Digital Human Versions"
+api: "GET https://api.getbluejay.ai/v1/digital-human/{digital_human_id}/versions"
+playground: "none"
+---
+
+List the saved versions of a digital human, newest first. A version is saved before each change to its intent, success criteria, traits, scripted responses or expected tool calls.
+
+{/* GENERATED: from the OpenAPI spec by scripts/generate_api_pages.py. Do not edit by hand. */}
+
+## Path parameters
+
+<FieldTable rows={[{"name": "digital_human_id", "type": "integer", "required": true, "description": "The digital human's id."}]} />
+
+## Headers
+
+<FieldTable rows={[{"name": "X-API-Key", "type": "string", "required": true, "description": "API key required to authenticate requests."}]} />
+
+## Response
+
+<FieldTable rows={[{"name": "versions", "type": "object[]", "required": true, "description": "Newest first. At most 50 are kept.", "children": [{"name": "id", "type": "string (uuid)", "required": true, "description": "The version's id, for GET and restore."}, {"name": "digital_human_id", "type": "integer", "required": true, "description": "The digital human this version belongs to."}, {"name": "created_at", "type": "string (date-time)", "required": true, "description": "When the change that replaced this version was made."}, {"name": "summary", "type": "string", "required": true, "description": "What the change after this version did, e.g. 'Scripted responses 62 to 34'."}, {"name": "source", "type": "string", "required": true, "description": "Where that change came from: app, api, mcp, bluejay_as_code or restore."}, {"name": "created_by", "type": "string (uuid) or null", "required": false, "description": "The user who made that change, if any."}, {"name": "snapshot", "type": "object or null", "required": false, "description": "The digital human as it was before that change, in the GET /v1/digital-human/{id} shape. Only in GET of one version."}]}]} />
+
+## Status codes
+
+| Status | Meaning |
+|---|---|
+| `200` | Successful Response |
+| `422` | Validation Error |
+
+## Example request
+
+```bash
+curl --request GET \
+  --url https://api.getbluejay.ai/v1/digital-human/{digital_human_id}/versions \
+  --header 'X-API-Key: <api-key>'
+```
+
+## Example response
+
+```json 200
+{
+  "versions": [
+    {
+      "id": "b3addeb0-34bb-57fa-8c77-28d483328041",
+      "digital_human_id": 123,
+      "created_at": "2026-01-01T00:00:00Z",
+      "summary": "<string>",
+      "source": "<string>",
+      "created_by": "5df8e75d-b491-589e-8f3c-26258c028154",
+      "snapshot": {}
+    }
+  ]
+}
+```
+
+{/* END GENERATED */}
