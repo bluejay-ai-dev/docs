@@ -1,0 +1,59 @@
+---
+title: "GET /v1/integrations/bland/agents/{agent_id}/versions"
+description: "List Bland Agent Versions"
+api: "GET https://api.getbluejay.ai/v1/integrations/bland/agents/{agent_id}/versions"
+playground: "none"
+---
+
+A Bland v2 agent's versions and which one each environment serves. Powers the version picker on Add Agent.
+
+{/* GENERATED: from the OpenAPI spec by scripts/generate_api_pages.py. Do not edit by hand. */}
+
+## Path parameters
+
+<FieldTable rows={[{"name": "agent_id", "type": "string (uuid)", "required": true, "description": ""}]} />
+
+## Headers
+
+<FieldTable rows={[{"name": "X-API-Key", "type": "string", "required": true, "description": "API key required to authenticate requests."}]} />
+
+## Response
+
+<FieldTable rows={[{"name": "versions", "type": "object[] or null", "required": false, "description": "The agent's versions that have a semver; drafts without one are left out.", "children": [{"name": "semver", "type": "string or null", "required": false, "description": "Dialable version, e.g. 0.0.1; pass it as bland_v2_agent_version."}, {"name": "label", "type": "string or null", "required": false, "description": "Free-text name Bland shows for the version, or null."}, {"name": "created_at", "type": "string or null", "required": false, "description": "ISO 8601 time the version was saved."}]}, {"name": "environments", "type": "object[] or null", "required": false, "description": "The agent's environments.", "children": [{"name": "env_type", "type": "string or null", "required": false, "description": "dev, staging or production."}, {"name": "semver", "type": "string or null", "required": false, "description": "Semver of the version the environment serves, or null when unpinned."}]}]} />
+
+## Status codes
+
+| Status | Meaning |
+|---|---|
+| `200` | Successful Response |
+| `422` | Validation Error |
+
+## Example request
+
+```bash
+curl --request GET \
+  --url https://api.getbluejay.ai/v1/integrations/bland/agents/{agent_id}/versions \
+  --header 'X-API-Key: <api-key>'
+```
+
+## Example response
+
+```json 200
+{
+  "versions": [
+    {
+      "semver": "<string>",
+      "label": "<string>",
+      "created_at": "<string>"
+    }
+  ],
+  "environments": [
+    {
+      "env_type": "<string>",
+      "semver": "<string>"
+    }
+  ]
+}
+```
+
+{/* END GENERATED */}
