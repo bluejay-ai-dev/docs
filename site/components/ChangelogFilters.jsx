@@ -11,9 +11,9 @@ export function ChangelogFilters({ tags }) {
   const [picked, setPicked] = useState([]);
 
   useEffect(() => {
-    const entries = group.current.closest(".gs-content").querySelectorAll(":scope > .gs-columns");
+    const entries = group.current.closest(".saturn-content, .gs-content").querySelectorAll(":scope > :is(.saturn-columns, .gs-columns)");
     for (const entry of entries) {
-      const pills = entry.querySelectorAll(":scope > .gs-columns > p > em");
+      const pills = entry.querySelectorAll(":scope > :is(.saturn-columns, .gs-columns) > p > em");
       entry.hidden = picked.length > 0 && !Array.from(pills).some(pill => picked.includes(pill.textContent));
     }
     return () => {
