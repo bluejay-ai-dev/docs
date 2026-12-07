@@ -1,0 +1,94 @@
+---
+title: "LiveKit Simulations"
+description: "Test your LiveKit agent with Digital Humans."
+---
+
+Have Digital Humans call your LiveKit worker and score each call. Bluejay creates a room in your LiveKit project, dispatches your agent into it, and joins as the caller.
+
+## Connect LiveKit
+
+The SDK in your worker only sends data out. To test, Bluejay places the calls itself, so it needs to reach your LiveKit project and know which worker to dispatch.
+
+<Steps>
+<Step title="Save the LiveKit keys">
+In LiveKit Cloud, copy the API key, API secret, and server URL from **Settings > API keys**. Paste them in Bluejay under **Settings → Integrations → LiveKit**. You do this once. Skip it if you use a [token webhook](/integrations/livekit#token-webhook).
+</Step>
+<Step title="Create the agent">
+Create a LiveKit agent in Bluejay. Set `livekit_agent_name` to your worker's registered name, and `external_agent_id` to the ID your worker sends with observability.
+
+<CodeGroup label="Python and TypeScript examples">
+
+```python title="Python"
+from bluejay import BluejayClient
+
+client = BluejayClient()
+agent = client.agents.create(
+    name="Support voice",
+    system_prompt="You are a helpful support agent.",
+    goals=["Answer support questions"],
+    mode="VOICE",
+    type="INBOUND",
+    connection_type="LIVEKIT",
+    livekit_agent_name="your-agent",
+    external_agent_id="support-voice",
+)
+print("BLUEJAY_AGENT_ID:", agent.agent_id)
+```
+
+```typescript title="TypeScript"
+import { BluejayClient } from "@getbluejay/sdk";
+
+const client = new BluejayClient();
+const agent = await client.agents.create({
+  name: "Support voice",
+  system_prompt: "You are a helpful support agent.",
+  goals: ["Answer support questions"],
+  mode: "VOICE",
+  type: "INBOUND",
+  connection_type: "LIVEKIT",
+  livekit_agent_name: "your-agent",
+  external_agent_id: "support-voice",
+});
+console.log("BLUEJAY_AGENT_ID:", agent.agent_id);
+```
+
+</CodeGroup>
+
+To create it in the app instead, choose the **LiveKit** connection type. For a token webhook, also set `livekit_token_webhook_url`. Bluejay sends `livekit_metadata` to your worker as the job metadata.
+</Step>
+</Steps>
+
+## Run a simulation
+
+Create a simulation for the agent, add Digital Humans, and run it. Do it [in the app](/test/simulations/create), or [from code](/sdk/simulations) with the SDK.
+
+## See your trace on each test
+
+If you added [observability](/sdk/livekit/observability), pass the test ID to the integration. Each test result then shows your agent's [trace](/test/traces) next to its score.
+
+<CodeGroup label="Python and TypeScript examples">
+
+```python title="Python"
+import json
+
+metadata = json.loads(ctx.job.metadata or "{}")
+client.instrument_livekit(
+    ctx, session,
+    external_agent_id="support-voice",
+    simulation_result_id=metadata.get("X-Simulation-Result-Id"),
+)
+```
+
+```typescript title="TypeScript"
+// Nothing to add. The integration reads the test ID from the job metadata.
+await instrumentLiveKit(client, ctx, session, { externalAgentId: "support-voice" }, {
+  room: ctx.room,
+  agent,
+});
+```
+
+</CodeGroup>
+
+On real calls the test ID is empty, so the same code works for both.
+
+For SIP, outbound agents, and connection errors, see [LiveKit](/integrations/livekit).

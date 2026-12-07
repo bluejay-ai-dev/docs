@@ -1,9 +1,16 @@
 ---
-title: "Observe Your Agent"
+title: "Monitor Your Agent"
 description: "Send production transcripts, traces, and recordings to Bluejay."
 ---
 
-Enable tracing at process startup, then use the integration for your agent. The SDK groups telemetry by session so the transcript and trace are available on the same conversation in [Logs](/monitor/logs).
+To have your coding agent set this up, paste this prompt into it:
+
+```text
+Install the Bluejay sdk-observability skill with `npx skills add bluejay-ai-dev/bluejay-skills --skill sdk-observability`.
+Then use it to add Bluejay observability to this project.
+```
+
+To set it up by hand, turn on tracing when your app starts, then add the step for your agent below. Each conversation shows up in [Logs](/monitor/logs) with its transcript and trace.
 
 <CodeGroup label="Python and TypeScript examples">
 
@@ -23,40 +30,68 @@ const client = new BluejayClient({ tracing: true });
 
 | Agent | What to add |
 | --- | --- |
-| LiveKit | Attach Bluejay before the agent session starts. The integration captures turns, spans, and audio. [LiveKit setup](/sdk/livekit) |
-| Pipecat | Add the tap to the pipeline and enable Pipecat tracing. The integration captures turns, spans, and audio. [Pipecat setup](/sdk/pipecat) |
+| LiveKit | Attach Bluejay before the agent session starts. The integration captures turns, spans, and audio. [LiveKit setup](/sdk/livekit/observability) |
+| Pipecat | Add the tap to the pipeline and enable Pipecat tracing. The integration captures turns, spans, and audio. [Pipecat setup](/sdk/pipecat/observability) |
 | Chat or SMS | Reuse the conversation ID and call `client.turn()` for each message. |
 | Custom voice | Record finalized speech with `client.turn()` and add spans for custom steps. |
 
 ## Trace chat or SMS
 
-Use `@client.session(...)` in Python or a `client.session(...)` callback in Node.js. Choose a stable conversation ID from the handler's arguments. Use the same ID for every message in the conversation.
+Use `@client.session(...)` in Python or a `client.session(...)` callback in Node.js. Choose a stable conversation ID from the handler's arguments. Use the same ID for every message in the conversation. This example is a complete script that uses OpenAI. Set `OPENAI_API_KEY` to run it.
 
 <CodeGroup label="Python and TypeScript examples">
 
 ```python title="Python"
+from bluejay import BluejayClient
+from openai import OpenAI
+
+client = BluejayClient(tracing=True)
+openai_client = OpenAI()
+
+
 @client.session(lambda chat_id, message: chat_id, external_agent_id="support-chat")
-def answer_message(chat_id, message):
+def answer_message(chat_id: str, message: str) -> str:
     client.turn("USER", message)
-    reply = generate_reply(message)
+    response = openai_client.chat.completions.create(
+        model="gpt-4o-mini",
+        messages=[{"role": "user", "content": message}],
+    )
+    reply = response.choices[0].message.content or ""
     client.turn("AGENT", reply)
     return reply
+
+
+print(answer_message("chat-123", "What are your opening hours?"))
+client.end_session("chat-123", external_agent_id="support-chat")
 ```
 
 ```typescript title="TypeScript"
-async function answerMessage(chatId, message) {
+import { BluejayClient } from "@getbluejay/sdk";
+
+const client = new BluejayClient({ tracing: true });
+const { OpenAI } = await import("openai");
+const openai = new OpenAI();
+
+async function answerMessage(chatId: string, message: string): Promise<string> {
   return client.session({ sessionId: chatId, externalAgentId: "support-chat" }, async () => {
     client.turn("USER", message);
-    const reply = await generateReply(message);
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o-mini",
+      messages: [{ role: "user", content: message }],
+    });
+    const reply = response.choices[0].message.content ?? "";
     client.turn("AGENT", reply);
     return reply;
   });
 }
+
+console.log(await answerMessage("chat-123", "What are your opening hours?"));
+await client.endSession("chat-123", { external_agent_id: "support-chat" });
 ```
 
 </CodeGroup>
 
-For SMS, use the conversation ID across messages and record the agent turn after your send succeeds:
+For SMS, use the thread ID across messages and record the agent turn after your send succeeds. `generate_sms_reply` and `send_sms` stand for your own code.
 
 <CodeGroup label="Python and TypeScript examples">
 
@@ -82,15 +117,20 @@ async function respondToSms(threadId, sender, message) {
 
 </CodeGroup>
 
-Use the external ID configured on your Bluejay agent. To build the conversation when your app knows it has ended, call `client.end_session()` in Python or `await client.endSession()` in Node.js. Pass the conversation ID and the same agent ID. Bluejay also builds idle sessions automatically.
+Use the external ID configured on your Bluejay agent. To build the conversation when your app knows it has ended, call `client.end_session()` in Python or `await client.endSession()` in Node.js, as the first example does. Pass the conversation ID and the same agent ID. Otherwise Bluejay builds the conversation after it goes idle.
 
 ## Trace custom voice
 
-Keep one ID for the call. Record the caller's finalized transcript and the portion of the reply that played. Pass timezone-aware `datetime` values for speech timing.
+Keep one ID for the call. Record the caller's finalized transcript and the portion of the reply that played. Pass timezone-aware `datetime` values in Python and `Date` values in Node.js for speech timing. The variables below stand for values from your voice pipeline.
 
 <CodeGroup label="Python and TypeScript examples">
 
 ```python title="Python"
+from bluejay import BluejayClient
+
+client = BluejayClient(tracing=True)
+
+# call_id: str. heard_at, heard_until, played_at, played_until: timezone-aware datetime.
 with client.session(call_id, external_agent_id="support-voice") as conversation:
     conversation.turn("USER", caller_text, start_time=heard_at, end_time=heard_until)
     conversation.turn(
@@ -104,6 +144,11 @@ conversation.end()
 ```
 
 ```typescript title="TypeScript"
+import { BluejayClient } from "@getbluejay/sdk";
+
+const client = new BluejayClient({ tracing: true });
+
+// callId: string. heardAt, heardUntil, playedAt, playedUntil: Date.
 const conversation = client.createSession({ sessionId: callId, externalAgentId: "support-voice" });
 conversation.turn("USER", callerText, { startTime: heardAt, endTime: heardUntil });
 conversation.turn("AGENT", playedText, {
@@ -127,22 +172,33 @@ Wrap a custom function with `observe()` to record its arguments, result, and err
 <CodeGroup label="Python and TypeScript examples">
 
 ```python title="Python"
+from bluejay import BluejayClient
+
+client = BluejayClient(tracing=True)
+orders = {"A1": "shipped"}
+
+
 @client.observe(kind="tool")
-def lookup_order(order_id):
+def lookup_order(order_id: str) -> str | None:
     return orders.get(order_id)
 ```
 
 ```typescript title="TypeScript"
+import { BluejayClient } from "@getbluejay/sdk";
+
+const client = new BluejayClient({ tracing: true });
+const orders = new Map([["A1", "shipped"]]);
+
 const lookupOrder = client.observe(
   "lookup order",
-  async (orderId) => orders.get(orderId),
+  async (orderId: string) => orders.get(orderId),
   { kind: "tool" },
 );
 ```
 
 </CodeGroup>
 
-For a model request that has no provider or framework span, use a manual span and set its output and token counts.
+For a model request that has no provider or framework span, use a manual span and set its output and token counts. `model_client` stands for your own model client.
 
 <CodeGroup label="Python and TypeScript examples">
 
@@ -170,11 +226,15 @@ Configure trace redaction when initializing the client at startup:
 <CodeGroup label="Python and TypeScript examples">
 
 ```python title="Python"
+from bluejay import BluejayClient
+
 client = BluejayClient()
 client.init_tracing(redact_pii=True)
 ```
 
 ```typescript title="TypeScript"
+import { BluejayClient } from "@getbluejay/sdk";
+
 const client = new BluejayClient({ tracing: { redactPii: true } });
 ```
 

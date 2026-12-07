@@ -8,11 +8,17 @@ description: "Trace Bedrock Converse calls."
 <CodeGroup label="Python and TypeScript examples">
 
 ```python title="Python"
+import boto3
 from bluejay import BluejayClient
 
 client = BluejayClient(tracing=True)
+bedrock = boto3.client("bedrock-runtime")
 
-reply = bedrock.converse(modelId="anthropic.claude-3-5-haiku-20241022-v1:0", messages=messages)
+reply = bedrock.converse(
+    modelId="anthropic.claude-3-5-haiku-20241022-v1:0",
+    messages=[{"role": "user", "content": [{"text": "Hello"}]}],
+)
+client.flush()
 ```
 
 ```typescript title="TypeScript"
