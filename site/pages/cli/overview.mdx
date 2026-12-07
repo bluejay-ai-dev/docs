@@ -1,0 +1,117 @@
+---
+title: "Bluejay CLI"
+description: "Run Bluejay from your terminal."
+---
+
+Manage agents, simulations, digital humans and runs from a terminal or a script. Every [MCP tool](/mcp/overview) is a command, so the CLI can do anything an AI assistant connected to Bluejay can.
+
+## Install
+
+The CLI needs Node.js 18 or later.
+
+```bash
+npm install -g bluejay-onboard
+```
+
+This installs two commands. `bluejay` is the CLI. `bluejay-onboard` connects Bluejay to your AI coding tools and walks you through your first simulation.
+
+## Log in
+
+```bash
+bluejay login
+```
+
+Your browser opens Bluejay. Sign in, pick the organization and workspace, and choose **Authorize**. The CLI can only see and change that workspace.
+
+For CI and scripts, use an API key from the [API Keys page](https://app.getbluejay.ai/settings/api-keys) instead. Pipe it to `bluejay login --with-token`, or set `BLUEJAY_API_KEY`, which wins over a saved login.
+
+```bash
+echo "$BLUEJAY_API_KEY" | bluejay login --with-token
+```
+
+`bluejay auth status` shows how you are logged in. `bluejay logout` removes the saved login from `~/.bluejay/config.json`.
+
+## Commands
+
+Commands are a resource and an action, such as `bluejay agent list` or `bluejay simulation get 40294`. Run `bluejay help` for every resource, and `bluejay <resource>` for its actions.
+
+```bash
+bluejay agent list
+bluejay simulation get 40294
+bluejay digital-human list --page 2
+bluejay update-simulation 40294 --max-call-duration 5
+```
+
+- The CLI reads its commands from the MCP server, so a new MCP tool is a new command with no update.
+- Add `--help` to any command for its options, their types, and which are required.
+- Required options can go in order without their names: `bluejay simulation get 40294` is `bluejay simulation get --simulation-id 40294`.
+- An option that takes a list accepts commas or repeats: `--tags a,b` or `--tags a --tags b`.
+- `--input` takes the options as JSON, from a string, a file (`--input @dhs.json`) or standard input (`--input -`). Options you also pass as flags are added to it.
+- `bluejay tools` lists every command under its MCP tool name. `bluejay get-agent 123` works the same as `bluejay agent get 123`.
+
+## Output
+
+In a terminal, lists print as a table of up to 30 rows. `--limit 100` shows more, and `--limit 0` shows all. When the server pages a list, the CLI prints the next `--page` to ask for.
+
+When you pipe the output, or pass `--json`, the CLI prints the full JSON response. `--jq` filters it with [jq](https://jqlang.org), which must be installed.
+
+```bash
+bluejay agent list --jq '.agents[].name'
+```
+
+Errors go to standard error, and the command exits with code 1.
+
+## Confirmations
+
+Commands that place calls, spend credits or can't be undone ask before they run. These are the actions that queue, start, send, end, delete, release, merge or push. Pass `--yes` to skip the question. Without a terminal to ask in, such as in CI, these commands refuse to run unless you pass `--yes`.
+
+## Run a simulation
+
+```bash
+bluejay run 40294 --watch
+```
+
+`bluejay run` queues a simulation. With `--watch`, it waits for the run to finish, prints each digital human's result, and exits with code 1 when the pass rate is below `--min-success-rate` (100 by default). To follow a run that is already going, use `bluejay watch <run-id>`.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `--min-success-rate` | 100 | Lowest pass rate, in percent, that exits with code 0 |
+| `--interval` | 5 | Seconds between checks |
+| `--timeout` | 60 | Minutes to wait before giving up. The run keeps going. |
+
+## Use in CI
+
+In any CI system, install the CLI, set `BLUEJAY_API_KEY` from a secret, and run the simulation with `--watch --yes`. The step fails when the pass rate is below `--min-success-rate`. GitHub, GitLab and Azure DevOps also have [native integrations](/native-integrations/overview).
+
+```bash
+npm install -g bluejay-onboard
+bluejay run "$BLUEJAY_SIMULATION_ID" --watch --yes --min-success-rate 80
+```
+
+## Call the API directly
+
+`bluejay api` calls the [REST API](/api-reference/introduction) with your login, for anything the commands don't cover.
+
+```bash
+bluejay api GET /v1/all-agents
+bluejay api POST /v1/create-simulation --input @simulation.json
+```
+
+The path must be on the Bluejay API host.
+
+## Shell completion
+
+```bash
+# zsh
+bluejay completion zsh > "${fpath[1]}/_bluejay"
+
+# bash
+echo 'source <(bluejay completion bash)' >> ~/.bashrc
+```
+
+## Environment variables
+
+| Variable | What it does |
+| --- | --- |
+| <Code>BLUEJAY_API_KEY</Code> | API key to use instead of the saved login |
+| <Code>BLUEJAY_MCP_URL</Code> | MCP server to use. Defaults to `https://api.getbluejay.ai/mcp`. |
