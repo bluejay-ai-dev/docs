@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 export const render = "hydrate";
+export const toMarkdown = ({ value }) => "`" + value + "`";
 
 export const Cmd = ({ value }) => {
   const [copied, setCopied] = useState(false);
