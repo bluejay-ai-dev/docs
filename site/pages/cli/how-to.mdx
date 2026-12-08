@@ -1,0 +1,81 @@
+---
+title: "How Do I"
+description: "The command for each common task."
+---
+
+Find your task, then copy the command. Swap in your own ids. Every command takes `--help` for the rest of its options, and [CLI Commands](/cli/commands) lists them all.
+
+## Set up a test
+
+| To | Run |
+| --- | --- |
+| Find an agent's id | `bluejay agent list --jq '.agents[] \| select(.name \| test("Front Desk")) \| .id'` |
+| Add an agent | `bluejay agent add --input @agent.json` |
+| Create a simulation for an agent | `bluejay simulation create 89626 --name "Regression" --max-call-duration 5` |
+| Add your own test cases | `bluejay digital-human create --input @digital-humans.json --simulation-ids 40294` |
+| Generate test cases from the agent's prompt | `bluejay digital-human generate 89626 8 --simulation-id 40294` |
+| See a simulation's test cases | `bluejay digital-human list --simulation-id 40294` |
+| Add a caller voice and personality | `bluejay persona create --input @persona.json` |
+| Score with your own metric | `bluejay custom-metric create --input @metrics.json` |
+
+To see the fields a file needs, run the command with `--help`. A [Digital Human](/test/simulations/digital-humans) file is a JSON list with one object per caller.
+
+## Run a test
+
+| To | Run |
+| --- | --- |
+| Run a simulation | `bluejay run 40294` |
+| Run it and wait for the results | `bluejay run 40294 --watch` |
+| Run only some Digital Humans | `bluejay run 40294 --digital-human-ids 101,102` |
+| Test a different agent version | `bluejay run 40294 --agent-version-id <version-uuid>` |
+| Follow a run that already started | `bluejay watch 739510` |
+| Run every weekday morning | `bluejay schedule create 40294 --schedule '{"frequency": "cron", "expression": "0 14 * * 1-5"}'` |
+| Fail a CI step below 80% | `bluejay run 40294 --watch --yes --min-success-rate 80` |
+
+Schedule times are UTC.
+
+## Read results
+
+| To | Run |
+| --- | --- |
+| List a simulation's runs | `bluejay simulation-run get 40294` |
+| Read a run's results | `bluejay get-simulation-results 739510` |
+| Read the next page of results | `bluejay get-simulation-results 739510 --offset 100` |
+| Read one conversation's transcript | `bluejay get-simulation-transcript <test-result-id>` |
+| See every call one Digital Human made | `bluejay get-digital-human-run-history 101` |
+| Count results by how they ended | `bluejay list-simulated-conversations --simulation-run-ids 739510 --group-by status` |
+
+## Monitor production
+
+| To | Run |
+| --- | --- |
+| List the last day's conversations | `bluejay conversation list` |
+| List an agent's last week | `bluejay conversation list --agent-ids 89626 --last 7days` |
+| Find conversations that failed a metric | `bluejay conversation list --metric-name success --metric-value false` |
+| Count conversations by status | `bluejay conversation list --group-by status` |
+| Read one conversation | `bluejay conversation get <conversation-id>` |
+| Send a finished call to be scored | `bluejay evaluate --input @call.json` |
+| List uptime monitors | `bluejay uptime-monitor-v2 list` |
+| See a monitor's incidents | `bluejay uptime-incident list <monitor-id>` |
+
+## Improve an agent
+
+| To | Run |
+| --- | --- |
+| Preview a Red Teaming test | `bluejay red-team-simulation start 89626` |
+| Start it after the preview | `bluejay red-team-simulation start 89626 --confirmed` |
+| Preview a Self-Improve run | `bluejay self-improve-run start 89626 40294` |
+| Start it after the preview | `bluejay self-improve-run start 89626 40294 --confirmed` |
+
+Without `--confirmed`, Red Teaming and Self-Improve return a preview of what they will do and spend, and start nothing.
+
+## Script it
+
+| To | Run |
+| --- | --- |
+| Get JSON instead of a table | `bluejay simulation list --json` |
+| Pull one field out | `bluejay simulation get 40294 --jq '.name'` |
+| Show more rows | `bluejay digital-human list --limit 100` |
+| Get the next page | `bluejay digital-human list --page 2` |
+| Skip the confirmation | `bluejay simulation delete 40294 --yes` |
+| Call an API route the commands don't cover | `bluejay api GET /v1/all-agents` |
