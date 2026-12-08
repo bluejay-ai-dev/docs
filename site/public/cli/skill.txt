@@ -32,7 +32,9 @@ their names.
 ## Pass input
 
 - Lists take commas: `--digital-human-ids 101,102`.
-- Objects take JSON: `--schedule '{"frequency": "daily", "time": "14:00"}'`.
+- Objects take JSON. Schedules have shortcuts: `--daily 14:00 --days mon-fri`
+  or `--every 6h`, in UTC.
+- `@file` reads any value from a file: `--prompt-text @prompt.txt`.
 - Large input goes in a file: `--input @file.json`, which holds the options
   as one JSON object.
 
@@ -52,8 +54,8 @@ queue, start, send, end, delete, release, merge or push.
 - Run a simulation and wait: `bluejay run <simulation-id> --watch`. It exits
   with code 1 below `--min-success-rate` (100 by default).
 - Follow a run that already started: `bluejay watch <run-id>`.
-- Read a run's results: `bluejay get-simulation-results <run-id>`.
-- Read one transcript: `bluejay get-simulation-transcript <test-result-id>`.
+- Read a run's results: `bluejay simulation-run results <run-id>`.
+- Read one transcript: `bluejay simulation-run transcript <test-result-id>`.
 - Find production failures: `bluejay conversation list --metric-name success --metric-value false`.
 - Call a REST route the commands don't cover: `bluejay api GET /v1/...`.
 

@@ -24,27 +24,25 @@ Each recipe uses example ids. Swap in your own.
     Each [Digital Human](/test/simulations/digital-humans) is one caller. `intent` is what the caller wants, and `success_criteria` is how the call is judged.
 
     ```json tests.json
-    {
-      "digital_humans": [
-        {
-          "name": "Reschedule",
-          "intent": "You want to move your Tuesday appointment to Friday.",
-          "success_criteria": "The agent moves the appointment to Friday and confirms the new time."
-        },
-        {
-          "name": "Cancel",
-          "intent": "You want to cancel your appointment and don't want to rebook.",
-          "success_criteria": "The agent cancels the appointment."
-        }
-      ]
-    }
+    [
+      {
+        "name": "Reschedule",
+        "intent": "You want to move your Tuesday appointment to Friday.",
+        "success_criteria": "The agent moves the appointment to Friday and confirms the new time."
+      },
+      {
+        "name": "Cancel",
+        "intent": "You want to cancel your appointment and don't want to rebook.",
+        "success_criteria": "The agent cancels the appointment."
+      }
+    ]
     ```
 
     Run `bluejay digital-human create --help` to see every field.
   </Step>
   <Step title="Add them to the simulation">
     ```bash
-    bluejay digital-human create --input @tests.json --simulation-ids 40294
+    bluejay digital-human create @tests.json --simulation-ids 40294
     ```
 
     To have Bluejay write test cases from the agent's prompt instead, run `bluejay digital-human generate 89626 8 --simulation-id 40294`.
@@ -58,7 +56,7 @@ Each recipe uses example ids. Swap in your own.
   </Step>
   <Step title="Read a failed call">
     ```bash
-    bluejay get-simulation-transcript 5521873
+    bluejay simulation-run transcript 5521873
     ```
 
     Use the id from the first column of the results.
@@ -68,17 +66,17 @@ Each recipe uses example ids. Swap in your own.
 ## Run tests every day
 
 ```bash
-bluejay schedule create 40294 --schedule '{"frequency": "cron", "expression": "0 14 * * 1-5"}'
+bluejay schedule create 40294 --daily 14:00 --days mon-fri
 ```
 
-This runs the simulation at 14:00 UTC on weekdays. `bluejay schedule list` shows your schedules.
+This runs the simulation at 14:00 UTC on weekdays. To run it every few hours, use `--every 6h` instead of `--daily`. `bluejay schedule list` shows your schedules.
 
 ## Test a new prompt before it goes live
 
 <Steps>
   <Step title="Save the prompt as a new version">
     ```bash
-    bluejay agent-version create 89626 "$(cat prompt.txt)"
+    bluejay agent-version create 89626 @prompt.txt
     ```
 
     The output shows the version's id. The live agent doesn't change.
