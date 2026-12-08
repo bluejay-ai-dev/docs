@@ -1,0 +1,100 @@
+"""Write one page per CLI resource in site/pages/cli/commands/ and the CLI tab's Commands nav, from `bluejay help --all --json`.
+
+Run it after a CLI or MCP tool change, logged in to the CLI:
+    python3 scripts/generate_cli_reference.py
+"""
+import json
+import re
+import shutil
+import subprocess
+from collections import defaultdict
+from pathlib import Path
+
+SITE = Path(__file__).resolve().parent.parent / "site"
+OUT = SITE / "pages/cli/commands"
+
+AREAS = {
+    "Testing": ("flask", "agent agent-version agent-version-label persona digital-human community simulation simulation-run "
+                "custom-metric custom-metric-template lab red-team-simulation self-improve-run workflow scenario-node "
+                "scenario-edge agent-workflow workflow-node workflow-edge custom-background-noise"),
+    "Monitoring": ("chart-line", "conversation trace alert uptime-monitor uptime-monitor-v2 uptime-incident dashboard widget schedule"),
+    "Workspace": ("folder-tree", "folder agent-label workspace phone-number ci-trigger bog-scan bog-suggestion vapi-assistant-tool elevenlabs-branch"),
+}
+# Flat commands whose resource the name does not give away.
+HOME = {
+    "create-email-attachment-upload-url": "simulation-run", "send-http-text-message": "simulation-run",
+    "create-metric-revision": "lab", "create-vapi-squad": "agent", "list-bland-pathways": "agent",
+    "get-bland-knowledge-base-changes": "agent", "sync-bland-knowledge-bases": "agent", "evaluate": "conversation",
+    "translate-transcript": "conversation", "get-span": "trace", "get-voice-options": "persona",
+    "list-phone-provider-accounts": "phone-number", "list-provider-numbers": "phone-number",
+    "get-github-install-url": "ci-trigger", "list-ci-connections": "ci-trigger", "list-bog-connections": "bog-scan",
+    "update-bog-settings": "bog-scan", "list-vapi-tools": "vapi-assistant-tool", "list-workspaces": "workspace", "list-communities": "community",
+}
+# Short descriptions for tools the MCP pages don't list. The rest come from those pages.
+SUMMARY = {
+    "start_bog_scan": "Scan GitHub repositories now.", "list_bog_suggestions": "List what a scan found in your code.",
+    "link_bog_suggestion": "Link a suggestion to an agent.", "list_bog_connections": "List GitHub connections and their scan settings.",
+    "update_bog_settings": "Change a connection's scan settings.", "check_uptime_monitor_number": "Check which phone number a monitor would use.",
+    "create_ci_trigger": "Run a simulation after every successful GitHub deployment.",
+    "create_email_attachment_upload_url": "Get a link to upload a file a digital human can attach to emails.",
+    "get_github_install_url": "Get the link that connects GitHub or GitLab.", "list_ci_connections": "List connected GitHub accounts.",
+    "get_uptime_monitor_series_v2": "Get uptime and latency over time for a monitor.",
+    "list_phone_provider_accounts": "List the phone provider accounts saved in Integrations.",
+    "list_simulated_conversations": "Count or group simulated conversations.", "list_workspaces": "List your workspaces.",
+    "resolve_uptime_incident": "Close an open incident.",
+    "create_uptime_monitor_v2": "Create an uptime monitor that runs one digital human you pick.",
+    "get_uptime_monitor_v2": "Get one uptime monitor.", "list_uptime_monitors_v2": "List uptime monitors.",
+    "list_workflow_nodes": "List the agent's workflow nodes.",
+}
+for f in (SITE / "pages/mcp").glob("*-tools.mdx"):
+    for m in re.finditer(r"^\| (?:`([a-z_0-9]+)`|<Code>([a-z_&#;0-9]+)</Code>) \| (.+?) \|$", f.read_text(), re.M):
+        SUMMARY.setdefault((m[1] or m[2]).replace("&#95;", "_"), m[3])
+
+commands = json.loads(subprocess.run(["bluejay", "help", "--all", "--json"], check=True, capture_output=True, text=True).stdout)
+groups = sorted({c["command"].split(" ")[0] for c in commands if " " in c["command"]}, key=len, reverse=True)
+
+
+def resource(command: str) -> str:
+    if " " in command:
+        return command.split(" ")[0]
+    return HOME.get(command) or next(g for g in groups if f"-{g}-" in f"{command}-" or command.endswith(f"-{g}s"))
+
+
+def summary(c: dict) -> str:
+    if c["tool"] in SUMMARY:
+        return SUMMARY[c["tool"]]
+    text = re.split(r": | — | \(", c["summary"])[0].rstrip(".")
+    for a, b in (("|", "\\|"), ("<", "&lt;"), (">", "&gt;"), ("{", "&#123;"), ("}", "&#125;")):
+        text = text.replace(a, b)
+    return text + "."
+
+
+by_resource = defaultdict(list)
+for c in commands:
+    by_resource[resource(c["command"])].append(c)
+placed = {r for _, names in AREAS.values() for r in names.split()}
+assert set(by_resource) <= placed, f"Add to AREAS: {sorted(set(by_resource) - placed)}"
+
+shutil.rmtree(OUT, ignore_errors=True)
+OUT.mkdir(parents=True)
+for name, cmds in by_resource.items():
+    lines = [
+        "---", f'title: "bluejay {name}"', f'description: "{name.replace("-", " ").capitalize()} commands."', "---", "",
+        "{/* Generated by scripts/generate_cli_reference.py. Do not edit by hand. */}", "",
+        "Arguments in angle brackets are required. Add `--help` to any command to see its options.", "",
+        "| Command | What it does |", "| --- | --- |",
+    ]
+    for c in sorted(cmds, key=lambda c: (" " not in c["command"], c["command"])):
+        usage = " ".join([f"bluejay {c['command']}", *(f"<{a}>" for a in c["required"])])
+        lines.append(f"| <Cmd value={{{json.dumps(usage)}}} /> | {summary(c)} |")
+    (OUT / f"{name}.mdx").write_text("\n".join(lines) + "\n")
+
+docs = json.loads((SITE / "docs.json").read_text())
+cli = next(t for t in docs["navigation"]["tabs"] if t["tab"] == "CLI")
+cli["groups"] = [g for g in cli["groups"] if g["group"] != "Commands"] + [{"group": "Commands", "pages": [
+    {"group": area, "icon": icon, "collapsed": True,
+     "pages": [{"page": f"cli/commands/{r}", "label": r} for r in names.split() if r in by_resource]}
+    for area, (icon, names) in AREAS.items()
+]}]
+(SITE / "docs.json").write_text(json.dumps(docs, indent=2, ensure_ascii=False) + "\n")
+print(f"Wrote {len(commands)} commands on {len(by_resource)} pages")

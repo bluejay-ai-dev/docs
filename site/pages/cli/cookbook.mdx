@@ -1,0 +1,119 @@
+---
+title: "CLI Cookbook"
+description: "Step by step recipes for common jobs."
+---
+
+Each recipe uses example ids. Swap in your own.
+
+## Test an agent
+
+<Steps>
+  <Step title="Find the agent's id">
+    ```bash
+    bluejay agent list
+    ```
+  </Step>
+  <Step title="Create a simulation">
+    ```bash
+    bluejay simulation create 89626 --name "Booking" --max-call-duration 5
+    ```
+
+    The output shows the new simulation's id. Calls end after `--max-call-duration` minutes.
+  </Step>
+  <Step title="Write your test cases">
+    Each [Digital Human](/test/simulations/digital-humans) is one caller. `intent` is what the caller wants, and `success_criteria` is how the call is judged.
+
+    ```json tests.json
+    [
+      {
+        "name": "Reschedule",
+        "intent": "You want to move your Tuesday appointment to Friday.",
+        "success_criteria": "The agent moves the appointment to Friday and confirms the new time."
+      },
+      {
+        "name": "Cancel",
+        "intent": "You want to cancel your appointment and don't want to rebook.",
+        "success_criteria": "The agent cancels the appointment."
+      }
+    ]
+    ```
+
+    Run `bluejay digital-human create --help` to see every field.
+  </Step>
+  <Step title="Add them to the simulation">
+    ```bash
+    bluejay digital-human create @tests.json --simulation-ids 40294
+    ```
+
+    To have Bluejay write test cases from the agent's prompt instead, run `bluejay digital-human generate 89626 8 --simulation-id 40294`.
+  </Step>
+  <Step title="Run it">
+    ```bash
+    bluejay run 40294 --watch
+    ```
+
+    The CLI asks before it places the calls. When the run ends, it prints one row per call with the result and the reason.
+  </Step>
+  <Step title="Read a failed call">
+    ```bash
+    bluejay simulation-run transcript 5521873
+    ```
+
+    Use the id from the first column of the results.
+  </Step>
+</Steps>
+
+## Run tests every day
+
+```bash
+bluejay schedule create 40294 --daily 14:00 --days mon-fri
+```
+
+This runs the simulation at 14:00 UTC on weekdays. To run it every few hours, use `--every 6h` instead of `--daily`. `bluejay schedule list` shows your schedules.
+
+## Test a new prompt before it goes live
+
+<Steps>
+  <Step title="Save the prompt as a new version">
+    ```bash
+    bluejay agent-version create 89626 @prompt.txt
+    ```
+
+    The output shows the version's id. The live agent doesn't change.
+  </Step>
+  <Step title="Run the simulation against that version">
+    ```bash
+    bluejay run 40294 --agent-version-id 3f9c1a2e-8b47-4d0e-9a61-5c2e7f8d4b10 --watch
+    ```
+  </Step>
+</Steps>
+
+## Find failed production calls
+
+<Steps>
+  <Step title="List the calls that failed a metric">
+    ```bash
+    bluejay conversation list --agent-ids 89626 --last 7days --metric-name success --metric-value false
+    ```
+
+    `--metric-name` is the name of a [custom metric](/monitor/metrics).
+  </Step>
+  <Step title="Read one">
+    ```bash
+    bluejay conversation get 8f2d6c1a-4b3e-4e57-9d20-1a7b5c9e3f64
+    ```
+
+    You get the transcript, the tool calls and every metric's score.
+  </Step>
+</Steps>
+
+## Find and fix weak spots
+
+[Red Teaming](/test/red-teaming/overview) and [Self-Improve](/improve/self-improve) start with a preview of what they will do and spend.
+
+```bash
+bluejay red-team-simulation start 89626
+bluejay self-improve-run start 89626 40294
+```
+
+Add `--confirmed` to start one after you check its preview.
