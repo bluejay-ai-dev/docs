@@ -52,14 +52,14 @@ Copy the webhook URL from the **Agora** tab in Bluejay. In Agent Studio, open **
 The other product options list a different set of events, so check **Product** first if you do not see 1001.
 </Step>
 <Step title="Save the signing secret">
-Copy the **Signing secret** from the webhook form into **Webhook signing secret** in Bluejay. Without it, Bluejay rejects every event that Agora sends. Run the health check in Agora, then save the webhook.
+Copy the **Signing secret** from the webhook form into **Webhook signing secret** in Bluejay, and save. Do this before you run the health check in Agora. Until Bluejay has the App ID and the secret, it rejects every event, the health check included. Then run the health check and save the webhook.
 </Step>
 </Steps>
 
-Bluejay needs to know which agent ran each session:
+Agora's events name the agent but do not carry its ID, so Bluejay matches each session to a synced agent:
 
-- **Phone calls**: Bluejay matches the dialed Agora number to the agent. A sync sets this for you.
-- **App (RTC) calls**: set `labels.agora_agent_id` to the Agora agent ID when you start the session. Bluejay rejects a session without it.
+- **Phone calls**: by the dialed Agora number. A sync sets this for you.
+- **App (RTC) calls**: by the agent's name. If two agents in the project share a name, set `labels.agora_agent_id` to the Agora agent ID when you start the session. Bluejay drops a session it cannot match.
 
 ### Call audio
 
@@ -77,7 +77,8 @@ To get the recording, add a Cloud Recording notification in Agora Console with t
 | "Connect Agora in Settings > Integrations first." | Save the **App ID** and **App Certificate** in the workspace you are in. |
 | Sync finds no agents | Make the agents in Agent Studio Preview. Classic Agent Studio agents do not sync. |
 | No 1001 event in the webhook form | Set **Product** to **Conversational AI Platform (Preview)**. |
-| Live calls do not show | Save the right **Webhook signing secret**, sync the agent, and set `labels.agora_agent_id` on app sessions. |
+| Health check fails | Save the **App ID** and **Webhook signing secret** in Bluejay first, then run it again. The response says which one is missing. |
+| Live calls do not show | Save the right **Webhook signing secret** and sync the agent. If two agents share a name, set `labels.agora_agent_id` on app sessions. |
 | Live app calls have no recording | Turn on **Record calls**, save the RESTful API keys, and add the Cloud Recording notification. |
 
 ## Related
