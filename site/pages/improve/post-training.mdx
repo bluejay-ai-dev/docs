@@ -11,33 +11,13 @@ You see every step, and you sign off on the bar the model has to clear before we
 
 <Steps>
   <Step title="Get your traces">
-    We work through setup with your engineers until your production traffic reaches Bluejay in full.
-
-    - **Conversations.** Each finished conversation goes to the [evaluate endpoint](/api-reference/endpoint/evaluate) or through your provider's integration from [Connect Your Agent](/integrations/overview).
-    - **Traces.** OpenTelemetry spans show every model call and tool call, with its input, output, and timing. See [Traces](/monitor/traces). The **Copy setup prompt** button on the Models page gives your coding assistant the whole setup.
-    - **Privacy.** Turn on [PII redaction](/monitor/pii-redaction) before you send anything you do not want stored.
-
-    We then check a sample of your traces with you, so nothing the model will learn from is missing.
+    We work with your engineers to get your agent's OpenTelemetry trace spans into Bluejay. See [Traces](/monitor/traces).
   </Step>
   <Step title="Find the failures">
-    Bluejay evaluates each conversation and groups the places it went wrong into [Issues](/monitor/issues).
-
-    We go through the top issues with you at the trace level. For each one we find the model call that made the wrong choice, what it saw, and what it should have done. Each of those becomes a training example. We also keep the calls your current model handles well, so the new model does not lose them.
+    From your spans, we extract the places your model fails and go through them with you. Each one becomes something the new model learns from.
   </Step>
   <Step title="Agree on the rubric">
-    The rubric defines success. We write it with you from the failures you just reviewed, and you sign off on it before training starts. The model is done when it meets the rubric.
-
-    A rubric is a short list of pass/fail checks. Each check tests one behavior you can see in a conversation, plus targets for speed and cost. For example:
-
-    | Check | Passes when |
-    |---|---|
-    | Identity | The agent verifies the caller before it shares account details. |
-    | Tool use | The agent calls the right tool with the right arguments. |
-    | Handoff | The agent transfers to a person when the caller asks for one. |
-    | Latency | The median response is under your target. |
-    | Cost | The cost per conversation is under your target. |
-
-    Each check runs as a [metric](/monitor/metrics), so you and we read the same scores. We score on a set of your conversations that the model never trains on.
+    We write the rubric with you from those failures, and you sign off on it before training starts. It describes what good looks like for your agent: the behaviors it has to get right, and the latency and cost it has to hit. The model is done when it meets the rubric.
   </Step>
   <Step title="Train the model">
     We take an open model and train it against the rubric. After each round we score it next to your current model, so you see the gap close.
