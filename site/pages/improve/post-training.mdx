@@ -3,31 +3,53 @@ title: "Post-training"
 description: "A model trained on your own traffic, and the results behind it."
 ---
 
-Bluejay Inference post-trains an open model on the conversations you already send us, hands it to you, and keeps it current. Read how we build it, then what post-training is measured to do.
+Bluejay Inference post-trains an open model on the conversations you already send us. We build it hand in hand with your team, deliver it to you, and keep improving it after that. Read how we work together, then what post-training is measured to do.
 
 ## How it works
 
+You see every step, and you sign off on the bar the model has to clear before we train anything.
+
 <Steps>
-  <Step title="Collect your traces">
-    We work with you to get your production traces into Bluejay.
+  <Step title="Get your traces">
+    We work through setup with your engineers until your production traffic reaches Bluejay in full.
+
+    - **Conversations.** Each finished conversation goes to the [evaluate endpoint](/api-reference/endpoint/evaluate) or through your provider's integration from [Connect Your Agent](/integrations/overview).
+    - **Traces.** OpenTelemetry spans show every model call and tool call, with its input, output, and timing. See [Traces](/monitor/traces). The **Copy setup prompt** button on the Models page gives your coding assistant the whole setup.
+    - **Privacy.** Turn on [PII redaction](/monitor/pii-redaction) before you send anything you do not want stored.
+
+    We then check a sample of your traces with you, so nothing the model will learn from is missing.
   </Step>
   <Step title="Find the failures">
-    We find the places your current model fails and pull them out of your traces.
+    Bluejay evaluates each conversation and groups the places it went wrong into [Issues](/monitor/issues).
+
+    We go through the top issues with you at the trace level. For each one we find the model call that made the wrong choice, what it saw, and what it should have done. Each of those becomes a training example. We also keep the calls your current model handles well, so the new model does not lose them.
   </Step>
-  <Step title="Agree on a rubric">
-    You and we agree on a rubric that defines success. The model is done when it meets that rubric.
+  <Step title="Agree on the rubric">
+    The rubric defines success. We write it with you from the failures you just reviewed, and you sign off on it before training starts. The model is done when it meets the rubric.
+
+    A rubric is a short list of pass/fail checks. Each check tests one behavior you can see in a conversation, plus targets for speed and cost. For example:
+
+    | Check | Passes when |
+    |---|---|
+    | Identity | The agent verifies the caller before it shares account details. |
+    | Tool use | The agent calls the right tool with the right arguments. |
+    | Handoff | The agent transfers to a person when the caller asks for one. |
+    | Latency | The median response is under your target. |
+    | Cost | The cost per conversation is under your target. |
+
+    Each check runs as a [metric](/monitor/metrics), so you and we read the same scores. We score on a set of your conversations that the model never trains on.
   </Step>
   <Step title="Train the model">
-    We take an open model and train it against the rubric.
+    We take an open model and train it against the rubric. After each round we score it next to your current model, so you see the gap close.
   </Step>
-  <Step title="Get your model">
-    We deliver the post-trained model to you. It is entirely yours.
+  <Step title="Delivery">
+    We deliver the model to you once it meets the rubric, with its scores next to your current model.
   </Step>
 </Steps>
 
 ## After delivery
 
-Post-training does not stop at delivery. Twice a week, we update the model's weights with continual training on your newest traffic. As your customers bring new use cases, the model learns them.
+Post-training does not stop at delivery. On a recurring cadence, every one to three weeks, we review your model's weights against your newest traffic and update them. When your customers bring new use cases, or something new matters to you, the next update learns it. Each update has to meet the rubric before it reaches you.
 
 ## How to read these
 
@@ -273,18 +295,6 @@ Lower is better, again with quality alongside.
   </Tab>
 </Tabs>
 
-## Get your own
+## Get started
 
-Post-training runs on your production traffic. The conversations are what we train on and the traces are how we tune it.
-
-<Steps>
-  <Step title="Send your conversations">
-    POST each finished conversation to the [evaluate endpoint](/api-reference/endpoint/evaluate), or wire up your provider's native integration from [Connect Your Agent](/integrations/overview).
-  </Step>
-  <Step title="Send your traces">
-    Export OpenTelemetry spans so every model and tool call is visible. See [Traces](/monitor/traces).
-  </Step>
-  <Step title="Ask for a model">
-    Press **Get my post-trained model** on the Models page. We tune a model on your traffic and show you the numbers before you switch anything.
-  </Step>
-</Steps>
+Press **Get my post-trained model** on the Models page. We reach out to start on your traces.
