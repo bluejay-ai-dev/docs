@@ -1,0 +1,88 @@
+---
+title: "Agora"
+description: "Test your Agora agents and score live calls."
+---
+
+Connect your Agora project to bring your Conversational AI agents into Bluejay, test them, and send each Agora call to Bluejay.
+
+<Note>
+Bluejay works with agents in **Agent Studio Preview** (Agora's Conversational AI Platform). Agents you made in classic Agent Studio do not sync.
+</Note>
+
+## Connect
+
+<Steps>
+<Step title="Save the Agora keys">
+In Bluejay, open **Settings → Integrations** and choose the **Agora** tab. Save the **App ID** and **App Certificate** of your project from Agora Console. Each workspace has its own Agora connection, so save them in the workspace you test in.
+</Step>
+<Step title="Sync the agents">
+Click **Sync Agents from Agora**. Bluejay creates an Inbound Voice agent for each Agora agent, with its prompt and tools. Turn on **Autosync from Agora** to pick up changes you make in Agora without syncing by hand.
+</Step>
+</Steps>
+
+A sync never deletes an agent. If you delete an agent in Agora, its agent stays in Bluejay.
+
+To connect one agent by hand instead of syncing, give it the **Agora** connection type and pick the Agora agent.
+
+<Tabs>
+<Tab title="Test">
+
+Choose **How we call it** on the agent's Agora connection.
+
+- **In the app (RTC)**: Bluejay joins an Agora channel and starts a session with your agent, so no phone number is necessary. With **Record calls** on, the result has the call audio.
+- **Phone number**: Bluejay dials the agent's Agora number like a real caller. Use this path to test carrier audio and DTMF. Agora cannot record phone calls, so the result has the transcript only.
+
+[Self-Improve](/improve/self-improve) supports agents that use the **Agora** connection type. Bluejay writes the new prompt to the Agora agent, and fails rather than overwrite an edit someone made in Agora at the same time.
+
+</Tab>
+<Tab title="Monitor">
+
+Agora sends each production session to Bluejay through a webhook. Bluejay builds the conversation from the session's state, transcript, errors, and turn timings, then scores it.
+
+<Steps>
+<Step title="Create the webhook">
+Copy the webhook URL from the **Agora** tab in Bluejay. In Agent Studio, open **Webhooks** and click **New Webhook**. Set **Product** to **Conversational AI Platform (Preview)**, paste the URL as the **Receiving URL**, and subscribe to these events:
+
+- **1001** Session state changed
+- **1002** Session transcripts
+- **1003** Session errors
+- **1004** Turns finished
+- **1201** Telephony state
+
+The other product options list a different set of events, so check **Product** first if you do not see 1001.
+</Step>
+<Step title="Save the signing secret">
+Copy the **Signing secret** from the webhook form into **Webhook signing secret** in Bluejay, and save. Do this before you run the health check in Agora. Until Bluejay has the App ID and the secret, it rejects every event, the health check included. Then run the health check and save the webhook.
+</Step>
+</Steps>
+
+Agora's events name the agent but do not carry its ID, so Bluejay matches each session to a synced agent:
+
+- **Phone calls**: by the dialed Agora number. A sync sets this for you.
+- **App (RTC) calls**: by the agent's name. If two agents in the project share a name, set `labels.agora_agent_id` to the Agora agent ID when you start the session. Bluejay drops a session it cannot match.
+
+### Call audio
+
+Agora's webhook has no audio. To add it to app (RTC) calls, turn on **Record calls** and save the **Customer ID** and **Customer Secret** from **RESTful API** in Agora Console. Bluejay then records each app session with Agora Cloud Recording and attaches the file to the conversation.
+
+To get the recording, add a Cloud Recording notification in Agora Console with the same webhook URL, and save its secret as **Recording webhook secret** in Bluejay. Phone calls have no channel to record, so they stay transcript only.
+
+</Tab>
+</Tabs>
+
+## Troubleshooting
+
+| What you see | What to do |
+|---|---|
+| "Connect Agora in Settings > Integrations first." | Save the **App ID** and **App Certificate** in the workspace you are in. |
+| Sync finds no agents | Make the agents in Agent Studio Preview. Classic Agent Studio agents do not sync. |
+| No 1001 event in the webhook form | Set **Product** to **Conversational AI Platform (Preview)**. |
+| Health check fails | Save the **App ID** and **Webhook signing secret** in Bluejay first, then run it again. The response says which one is missing. |
+| Live calls do not show | Save the right **Webhook signing secret** and sync the agent. If two agents share a name, set `labels.agora_agent_id` on app sessions. |
+| Live app calls have no recording | Turn on **Record calls**, save the RESTful API keys, and add the Cloud Recording notification. |
+
+## Related
+
+- [Agents API](/api-reference/endpoint/add-agent)
+- [Agents](/test/simulations/create#connect-your-agent)
+- [Logs](/monitor/logs)
