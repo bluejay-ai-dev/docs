@@ -5,7 +5,7 @@ api: "POST https://api.getbluejay.ai/v1/digital-human/{digital_human_id}/version
 playground: "none"
 ---
 
-Put a saved version's intent, success criteria, traits, scripted responses and expected tool calls back. Like a git reset: this version and every newer one are removed, and no new version is saved.
+Put a saved version's intent, success criteria, traits, scripted responses and expected tool calls back. The current content is saved as a new version first, so a restore can be undone.
 
 {/* GENERATED: from the OpenAPI spec by scripts/generate_api_pages.py. Do not edit by hand. */}
 
@@ -26,7 +26,10 @@ Put a saved version's intent, success criteria, traits, scripted responses and e
 | Status | Meaning |
 |---|---|
 | `200` | Successful Response |
+| `404` | The digital human or version wasn't found. |
+| `409` | Another change to this digital human was saved at the same time. Try again. |
 | `422` | Validation Error |
+| `503` | The current content couldn't be saved as a version, so nothing was restored. Try again. |
 
 ## Example request
 
