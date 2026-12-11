@@ -3,10 +3,6 @@ title: "Bluejay as Code"
 description: "Manage your Bluejay setup as code."
 ---
 
-<Warning>
-[JSON will be deprecated](#move-from-json-to-yaml) on November 20th, 2026.
-</Warning>
-
 Bluejay as Code saves your agents, simulations, Digital Humans, personas, and custom metrics as a YAML file. Keep the file in your Git repository, and change your setup the same way you change your code:
 
 1. [Pull](#pull-the-payload) your current setup from Bluejay into a file.
@@ -19,7 +15,7 @@ Each change then has a history and a reviewer.
 
 ## Pull the payload
 
-To pull, request the type and ID of the entity you start from. The response is YAML. Until JSON is deprecated, add `format=json` to get JSON. This example pulls a simulation:
+To pull, request the type and ID of the entity you start from. The response is YAML. This example pulls a simulation:
 
 ```bash
 curl "https://api.getbluejay.ai/v1/bluejay-as-code/simulation/$SIM_ID" \
@@ -84,7 +80,7 @@ Quote hand-typed values that YAML would otherwise turn into numbers or booleans,
 
 ## Push the payload
 
-Send the file with the `Content-Type: application/yaml` header, or Bluejay reads it as JSON and the push fails. Use `--data-binary`, since `--data` strips the line breaks YAML needs.
+Send the file with the `Content-Type: application/yaml` header. Any other `Content-Type` returns HTTP `415`. Use `--data-binary`, since `--data` strips the line breaks YAML needs.
 
 ```bash
 curl https://api.getbluejay.ai/v1/bluejay-as-code \
@@ -135,16 +131,6 @@ A pulled file lists every persona its Digital Humans run as, and each Digital Hu
 - **Edit a persona.** Change its entry. Every Digital Human that runs as it uses the change from the next run on.
 
 A push returns HTTP `400` if a Digital Human lists a persona that is in neither the payload nor Bluejay. Files written before personas push as they always did.
-
-## Move from JSON to YAML
-
-JSON will be deprecated on November 20th, 2026. To move a JSON file to YAML:
-
-1. If the JSON file has changes you have not pushed, push it one last time.
-2. Pull the same root again, as in [Pull the payload](#pull-the-payload).
-3. Commit the YAML file in place of the JSON file, and change your CI pipeline to push the YAML file with `Content-Type: application/yaml`.
-
-The `bluejay_as_code_id` values do not change, so your next push updates the same entities.
 
 ## Claude Code skill
 

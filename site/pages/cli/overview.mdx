@@ -1,0 +1,49 @@
+---
+title: "Bluejay CLI"
+description: "Run Bluejay from your terminal."
+---
+
+Run your tests and read your results from a terminal or a script.
+
+## Install
+
+You need Node.js 18 or later.
+
+```bash
+npm install -g bluejay-onboard
+```
+
+## Log in
+
+```bash
+bluejay login
+```
+
+Your browser opens Bluejay. Sign in and choose **Authorize**. The CLI keeps you logged in.
+
+## Use it
+
+A command names a thing and then an action.
+
+```bash
+bluejay agent list
+bluejay simulation get 40294
+bluejay run 40294 --watch
+```
+
+Add `--help` to any command to see its options. The [Cookbook](/cli/cookbook) has step by step recipes, and **Commands** in the sidebar lists every command.
+
+Lists print as a table. Add `--json` to get the full response for a script.
+
+Commands that place calls or delete something ask you first. Add `--yes` to skip the question.
+
+## Use in CI
+
+Create a key on the [API Keys page](https://app.getbluejay.ai/settings/api-keys) and save it in your CI system as the secret `BLUEJAY_API_KEY`. Then add this step:
+
+```bash
+npm install -g bluejay-onboard
+bluejay run 40294 --watch --yes --min-success-rate 80
+```
+
+The step fails when fewer than 80% of the calls pass. GitHub, GitLab and Azure DevOps also have [native integrations](/native-integrations/overview).

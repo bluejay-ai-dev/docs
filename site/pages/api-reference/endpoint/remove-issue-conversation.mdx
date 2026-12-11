@@ -1,0 +1,62 @@
+---
+title: "POST /v1/observability/issues/{issue_id}/conversations/{conversation_id}/dismiss"
+description: "Take one call off an issue that is real on its other calls."
+api: "POST https://api.getbluejay.ai/v1/observability/issues/{issue_id}/conversations/{conversation_id}/dismiss"
+playground: "none"
+---
+
+Takes one call off an issue. Use it when the issue is real on other calls but not on this one. The issue keeps its other calls. When you remove its last call, Bluejay deletes the issue and `issue_deleted` is `true`. You cannot undo it.
+
+`explanation` is optional. Say why this call is different, for example "Callers in Maryland do not need the compliance notice." Bluejay then follows it when it reviews this agent's future calls, so it stops flagging calls like this one. Calls already on the issue stay there.
+
+Before you send an explanation, call [Find Issue Prompt Conflicts](/api-reference/endpoint/find-issue-prompt-conflicts). If your agent's prompt says the opposite, update the prompt too.
+
+To say the whole issue is wrong, use [Dismiss Issue](/api-reference/endpoint/dismiss-issue).
+
+{/* GENERATED: from the OpenAPI spec by scripts/generate_api_pages.py. Do not edit by hand. */}
+
+## Path parameters
+
+<FieldTable rows={[{"name": "issue_id", "type": "string (uuid)", "required": true, "description": ""}, {"name": "conversation_id", "type": "string (uuid)", "required": true, "description": ""}]} />
+
+## Headers
+
+<FieldTable rows={[{"name": "X-API-Key", "type": "string", "required": true, "description": "API key required to authenticate requests."}]} />
+
+## Request body
+
+<FieldTable rows={[{"name": "explanation", "type": "string or null", "required": false, "description": "optional: why this call is not this issue. Bluejay follows it when it reviews this agent's calls."}]} />
+
+## Response
+
+<FieldTable rows={[{"name": "feedback_id", "type": "string (uuid)", "required": true, "description": ""}, {"name": "issue_deleted", "type": "boolean", "required": true, "description": "true when this was the issue's last call, so the issue was deleted"}]} />
+
+## Status codes
+
+| Status | Meaning |
+|---|---|
+| `200` | Successful Response |
+| `422` | Validation Error |
+
+## Example request
+
+```bash
+curl --request POST \
+  --url https://api.getbluejay.ai/v1/observability/issues/{issue_id}/conversations/{conversation_id}/dismiss \
+  --header 'X-API-Key: <api-key>' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "explanation": "<string>"
+  }'
+```
+
+## Example response
+
+```json 200
+{
+  "feedback_id": "90914f8a-3204-572d-9376-6dccd530fe69",
+  "issue_deleted": true
+}
+```
+
+{/* END GENERATED */}

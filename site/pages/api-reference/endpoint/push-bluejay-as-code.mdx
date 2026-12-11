@@ -5,10 +5,6 @@ api: "POST https://api.getbluejay.ai/v1/bluejay-as-code"
 playground: "none"
 ---
 
-<Warning>
-[JSON will be deprecated](/bluejay-as-code/overview#move-from-json-to-yaml) on November 20th, 2026.
-</Warning>
-
 Applies a bundle. Bluejay matches each item by `bluejay_as_code_id`:
 
 - No match: Bluejay creates the item.
@@ -30,7 +26,7 @@ Bluejay reads the body as YAML when `Content-Type` is one of these types:
 - `text/yaml`
 - `text/x-yaml`
 
-Any other `Content-Type` is read as JSON. Unreadable YAML, or YAML with anchors and aliases (`&`, `*`), returns HTTP `400`.
+Any other `Content-Type` returns HTTP `415`. Unreadable YAML, or YAML with anchors and aliases (`&`, `*`), returns HTTP `400`.
 
 Use `--data-binary`, since `--data` strips the line breaks YAML needs:
 
@@ -50,6 +46,8 @@ curl --request POST \
 
 ## Request body
 
+Send the body as `application/yaml`.
+
 <FieldTable rows={[{"name": "agents", "type": "object[]", "required": true, "description": ""}, {"name": "simulations", "type": "object[]", "required": true, "description": ""}, {"name": "digital_humans", "type": "object[]", "required": true, "description": ""}, {"name": "custom_metrics", "type": "object[]", "required": true, "description": ""}, {"name": "personas", "type": "object[]", "required": false, "description": ""}]} />
 
 ## Response
@@ -61,6 +59,7 @@ curl --request POST \
 | Status | Meaning |
 |---|---|
 | `200` | Successful Response |
+| `415` | Body is not YAML |
 | `422` | Validation Error |
 
 ## Example request
@@ -69,22 +68,8 @@ curl --request POST \
 curl --request POST \
   --url https://api.getbluejay.ai/v1/bluejay-as-code \
   --header 'X-API-Key: <api-key>' \
-  --header 'Content-Type: application/json' \
-  --data '{
-    "agents": [
-      {}
-    ],
-    "simulations": [
-      {}
-    ],
-    "digital_humans": [
-      {}
-    ],
-    "custom_metrics": [
-      {}
-    ],
-    "personas": []
-  }'
+  --header 'Content-Type: application/yaml' \
+  --data-binary @payload.yaml
 ```
 
 ## Example response

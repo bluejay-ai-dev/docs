@@ -1,0 +1,58 @@
+---
+title: "GET /v1/agents/{agent_id}/workflow/nodes"
+description: "List Workflow Nodes"
+api: "GET https://api.getbluejay.ai/v1/agents/{agent_id}/workflow/nodes"
+playground: "none"
+---
+
+Each subagent node as a coverage unit , full instruction + a suggested count (node-coverage input).
+
+{/* GENERATED: from the OpenAPI spec by scripts/generate_api_pages.py. Do not edit by hand. */}
+
+## Path parameters
+
+<FieldTable rows={[{"name": "agent_id", "type": "string", "required": true, "description": "Bluejay id of the agent (from GET /v1/all-agents) whose stored workflow to use. It needs a workflow already pulled with POST /v1/agents/{agent_id}/workflow/sync."}]} />
+
+## Headers
+
+<FieldTable rows={[{"name": "X-API-Key", "type": "string", "required": true, "description": "API key required to authenticate requests."}]} />
+
+## Response
+
+<FieldTable rows={[{"name": "nodes", "type": "object[] or null", "required": false, "description": "Each subagent node with its full instruction and a suggested test-case count, to validate the content of a node rather than a whole path. Empty for providers without node coverage.", "children": [{"name": "node_id", "type": "string", "required": true, "description": "Node id; pass as workflowNodes[node_id] when allocating coverage."}, {"name": "name", "type": "string", "required": true, "description": "Node display name."}, {"name": "instruction", "type": "string", "required": false, "description": "The node's full instruction / subagent prompt.", "default": ""}, {"name": "tools", "type": "string[]", "required": false, "description": "Tool references available at this node."}, {"name": "weight", "type": "integer", "required": false, "description": "Content weight = 1 + tools + handoffs; how much coverage the node earns.", "default": 1}, {"name": "suggested_count", "type": "integer", "required": false, "description": "Suggested number of test cases for this node, from its weight.", "default": 1}]}]} />
+
+## Status codes
+
+| Status | Meaning |
+|---|---|
+| `200` | Successful Response |
+| `422` | Validation Error |
+
+## Example request
+
+```bash
+curl --request GET \
+  --url https://api.getbluejay.ai/v1/agents/{agent_id}/workflow/nodes \
+  --header 'X-API-Key: <api-key>'
+```
+
+## Example response
+
+```json 200
+{
+  "nodes": [
+    {
+      "node_id": "<string>",
+      "name": "<string>",
+      "instruction": "",
+      "tools": [
+        "<string>"
+      ],
+      "weight": 1,
+      "suggested_count": 1
+    }
+  ]
+}
+```
+
+{/* END GENERATED */}
