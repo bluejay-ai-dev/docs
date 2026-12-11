@@ -1,0 +1,65 @@
+---
+title: "POST /v1/observability/issues/{issue_id}/dismiss"
+description: "Dismiss an issue that is not real."
+api: "POST https://api.getbluejay.ai/v1/observability/issues/{issue_id}/dismiss"
+playground: "none"
+---
+
+Deletes an issue that is not real. You cannot undo it.
+
+Set `reason` to say why:
+
+- `expected_behavior`: your agent is meant to behave this way. `explanation` is required. Bluejay follows it when it reviews this agent's calls, so it does not flag this behavior again.
+- `did_not_happen`: the issue is wrong about the call. Bluejay keeps flagging the behavior if it does happen.
+
+Before you send `expected_behavior`, call [Find Issue Prompt Conflicts](/api-reference/endpoint/find-issue-prompt-conflicts). If your agent's prompt says the opposite, update the prompt too, or the agent keeps doing what the prompt says.
+
+If the issue is real on some calls but not on one, remove just that call with [Remove Issue Conversation](/api-reference/endpoint/remove-issue-conversation).
+
+{/* GENERATED: from the OpenAPI spec by scripts/generate_api_pages.py. Do not edit by hand. */}
+
+## Path parameters
+
+<FieldTable rows={[{"name": "issue_id", "type": "string (uuid)", "required": true, "description": ""}]} />
+
+## Headers
+
+<FieldTable rows={[{"name": "X-API-Key", "type": "string", "required": true, "description": "API key required to authenticate requests."}]} />
+
+## Request body
+
+<FieldTable rows={[{"name": "reason", "type": "string", "required": true, "description": "expected_behavior: the agent is meant to do this, so Bluejay stops flagging it for this agent. did_not_happen: the issue is wrong about the call.", "values": ["expected_behavior", "did_not_happen"]}, {"name": "explanation", "type": "string or null", "required": false, "description": "required for expected_behavior: what the agent is meant to do, and when"}]} />
+
+## Response
+
+<FieldTable rows={[{"name": "feedback_id", "type": "string (uuid)", "required": true, "description": ""}]} />
+
+## Status codes
+
+| Status | Meaning |
+|---|---|
+| `200` | Successful Response |
+| `422` | Validation Error |
+
+## Example request
+
+```bash
+curl --request POST \
+  --url https://api.getbluejay.ai/v1/observability/issues/{issue_id}/dismiss \
+  --header 'X-API-Key: <api-key>' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "reason": "expected_behavior",
+    "explanation": "<string>"
+  }'
+```
+
+## Example response
+
+```json 200
+{
+  "feedback_id": "90914f8a-3204-572d-9376-6dccd530fe69"
+}
+```
+
+{/* END GENERATED */}
