@@ -54,6 +54,9 @@ For the base URL and authentication, see the [API introduction](/api-reference/i
 | <Method>POST</Method> | [`/v1/create-digital-human`](/api-reference/endpoint/create-digital-human) | Deprecated. Creates one Digital Human. |
 | <Method>POST</Method> | [`/v1/create-digital-humans`](/api-reference/endpoint/create-digital-humans) | Deprecated. Creates many Digital Humans in one request. |
 | <Method>GET</Method> | [`/v1/digital-human/{digital_human_id}`](/api-reference/endpoint/get-digital-human) | Deprecated. Returns one Digital Human by `digital_human_id`. |
+| <Method>GET</Method> | [`/v1/digital-human/{digital_human_id}/versions`](/api-reference/endpoint/list-digital-human-versions) | List the saved versions of a digital human, newest first. |
+| <Method>GET</Method> | [`/v1/digital-human/{digital_human_id}/versions/{version_id}`](/api-reference/endpoint/get-digital-human-version) | Get one saved version of a digital human, with its full content. |
+| <Method>POST</Method> | [`/v1/digital-human/{digital_human_id}/versions/{version_id}/restore`](/api-reference/endpoint/restore-digital-human-version) | Put a saved version's intent, success criteria, traits, scripted responses and expected tool calls back. |
 | <Method>GET</Method> | [`/v1/digital-humans`](/api-reference/endpoint/get-all-digital-humans) | Deprecated. Returns the Digital Humans in your organization, newest first. |
 | <Method>GET</Method> | [`/v1/digital-humans-by-simulation/{simulation_id}`](/api-reference/endpoint/get-digital-humans-by-simulation) | Deprecated. Returns the Digital Humans linked to a simulation. |
 
@@ -182,10 +185,10 @@ For the base URL and authentication, see the [API introduction](/api-reference/i
 | <Method>GET</Method> | [`/v1/observability/issues`](/api-reference/endpoint/list-issues) | An issue is a problem that Bluejay finds across your calls. |
 | <Method>GET</Method> | [`/v1/observability/issues/{issue_id}`](/api-reference/endpoint/get-issue) | Returns one issue. |
 | <Method>PUT</Method> | [`/v1/observability/issues/{issue_id}`](/api-reference/endpoint/update-issue) | Updates an issue. |
-| <Method>POST</Method> | [`/v1/observability/issues/{issue_id}/confirm`](/api-reference/endpoint/confirm-issue) | Confirms an issue is real. |
+| <Method>POST</Method> | [`/v1/observability/issues/{issue_id}/confirm`](/api-reference/endpoint/confirm-issue) | Records that an issue is real: the agent did fail this way. |
 | <Method>POST</Method> | [`/v1/observability/issues/{issue_id}/dismiss`](/api-reference/endpoint/dismiss-issue) | Deletes an issue that is not real. |
-| <Method>POST</Method> | [`/v1/observability/issues/{issue_id}/prompt-conflicts`](/api-reference/endpoint/find-issue-prompt-conflicts) | Finds the prompt line an explanation contradicts. |
-| <Method>POST</Method> | [`/v1/observability/issues/{issue_id}/conversations/{conversation_id}/dismiss`](/api-reference/endpoint/remove-issue-conversation) | Takes one call off an issue that is real on other calls. |
+| <Method>POST</Method> | [`/v1/observability/issues/{issue_id}/prompt-conflicts`](/api-reference/endpoint/find-issue-prompt-conflicts) | Checks an `expected_behavior` explanation against the newest prompt of the issue's agent, before you dismiss the issue. |
+| <Method>POST</Method> | [`/v1/observability/issues/{issue_id}/conversations/{conversation_id}/dismiss`](/api-reference/endpoint/remove-issue-conversation) | Takes one call off an issue. |
 
 ### Alerts
 
@@ -330,3 +333,8 @@ For the base URL and authentication, see the [API introduction](/api-reference/i
 | <Method>GET</Method> | [`/v1/integrations/amelia/agents`](/api-reference/endpoint/list-amelia-agents) | Returns the AI agent names in one Amelia domain. |
 | <Method>GET</Method> | [`/v1/integrations/amelia/flows`](/api-reference/endpoint/list-amelia-flows) | Returns the flow names in one Amelia domain. |
 | <Method>GET</Method> | [`/v1/integrations/bland/agents/{agent_id}/versions`](/api-reference/endpoint/list-bland-agent-versions) | A Bland v2 agent's versions and which one each environment serves. |
+| <Method>GET</Method> | [`/v1/integrations/agora/agents`](/api-reference/endpoint/list-agora-project-agents) | The agents in the connected Agora project, for Add Agent > Agora. |
+| <Method>POST</Method> | [`/v1/integrations/agora/rtc-session`](/api-reference/endpoint/start-agora-rtc-session) | Start the Agora agent in a fresh channel for one simulated call, with a join token for the LiveKit bridge. |
+| <Method>POST</Method> | [`/v1/integrations/agora/rtc-session/{agent_session_id}/stop`](/api-reference/endpoint/stop-agora-rtc-session) | Stop Agora Rtc Session. |
+| <Method>POST</Method> | [`/v1/integrations/agora/sync`](/api-reference/endpoint/sync-agora-project-agents) | Runs inline: an Agora project has few agents, and Add Agent waits for its new agent's prompt and tools. |
+| <Method>POST</Method> | [`/v1/integrations/agora/webhook/{app_id}`](/api-reference/endpoint/receive-agora-webhook) | Agora's ConvoAI webhook (Agent Studio) and Cloud Recording webhook (Console) both post here. |

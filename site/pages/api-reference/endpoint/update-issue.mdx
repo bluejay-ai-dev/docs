@@ -26,11 +26,11 @@ Bluejay writes the title and the attached calls. You cannot edit them. `PUT /v1/
 
 ## Request body
 
-<FieldTable rows={[{"name": "status", "type": "string or null", "required": false, "description": "open, in_progress, resolved or ignored"}, {"name": "priority", "type": "string or null", "required": false, "description": "low, medium, high or urgent. null leaves it untriaged."}, {"name": "assignee_id", "type": "string (uuid) or null", "required": false, "description": "a user in your organization. null unassigns."}, {"name": "due_date", "type": "string (date) or null", "required": false, "description": "YYYY-MM-DD. null removes the date."}]} />
+<FieldTable rows={[{"name": "status", "type": "string or null", "required": false, "description": "open, in_progress, resolved or ignored"}, {"name": "priority", "type": "string or null", "required": false, "description": "low, medium, high or urgent. null leaves it untriaged."}, {"name": "assignee_id", "type": "string (uuid) or null", "required": false, "description": "a user in your organization. null unassigns."}, {"name": "due_date", "type": "string (date) or null", "required": false, "description": "YYYY-MM-DD. null removes the date."}, {"name": "resolved", "type": "boolean or null", "required": false, "description": "observability only. true resolves the issue now, false reopens it. A new call showing the issue reopens it either way."}]} />
 
 ## Response
 
-<FieldTable rows={[{"name": "id", "type": "string (uuid)", "required": true, "description": ""}, {"name": "type", "type": "string", "required": true, "description": "non_deterministic if identified from call evidence, deterministic if recognised from a known error"}, {"name": "title", "type": "string", "required": true, "description": ""}, {"name": "description", "type": "string", "required": true, "description": ""}, {"name": "status", "type": "string", "required": true, "description": "open, in_progress, resolved or ignored"}, {"name": "priority", "type": "string or null", "required": false, "description": "low, medium, high or urgent. Null until someone sets it."}, {"name": "assignee_id", "type": "string (uuid) or null", "required": false, "description": ""}, {"name": "due_date", "type": "string (date) or null", "required": false, "description": "null when nobody has set one"}, {"name": "error_source", "type": "string", "required": true, "description": "where the failure was recorded, e.g. tool_call"}, {"name": "error_code", "type": "string or null", "required": false, "description": "deterministic error code when known"}, {"name": "error_signature", "type": "string or null", "required": false, "description": "hash or text that identifies this failure"}, {"name": "agent_id", "type": "integer or null", "required": false, "description": "Agent whose calls are classified against this issue"}, {"name": "cluster_id", "type": "string (uuid) or null", "required": false, "description": "cluster this issue was minted from"}, {"name": "first_seen_at", "type": "string (date-time)", "required": true, "description": ""}, {"name": "last_seen_at", "type": "string (date-time)", "required": true, "description": ""}, {"name": "created_at", "type": "string (date-time)", "required": true, "description": ""}, {"name": "updated_at", "type": "string (date-time)", "required": true, "description": ""}]} />
+<FieldTable rows={[{"name": "id", "type": "string (uuid)", "required": true, "description": ""}, {"name": "type", "type": "string", "required": true, "description": "non_deterministic if identified from call evidence, deterministic if recognised from a known error"}, {"name": "title", "type": "string", "required": true, "description": ""}, {"name": "description", "type": "string", "required": true, "description": ""}, {"name": "status", "type": "string", "required": true, "description": "open, in_progress, resolved or ignored"}, {"name": "priority", "type": "string or null", "required": false, "description": "low, medium, high or urgent. Null until someone sets it."}, {"name": "assignee_id", "type": "string (uuid) or null", "required": false, "description": ""}, {"name": "due_date", "type": "string (date) or null", "required": false, "description": "null when nobody has set one"}, {"name": "error_source", "type": "string", "required": true, "description": "where the failure was recorded, e.g. tool_call"}, {"name": "error_code", "type": "string or null", "required": false, "description": "deterministic error code when known"}, {"name": "error_signature", "type": "string or null", "required": false, "description": "hash or text that identifies this failure"}, {"name": "agent_id", "type": "integer or null", "required": false, "description": "Agent whose calls are classified against this issue"}, {"name": "cluster_id", "type": "string (uuid) or null", "required": false, "description": "cluster this issue was minted from"}, {"name": "first_seen_at", "type": "string (date-time)", "required": true, "description": ""}, {"name": "last_seen_at", "type": "string (date-time)", "required": true, "description": ""}, {"name": "resolved_at", "type": "string (date-time) or null", "required": false, "description": "observability only. Set when the issue resolves after the org's resolve period with no new calls; cleared when a call reopens it."}, {"name": "reopened_at", "type": "string (date-time) or null", "required": false, "description": "observability only. When a new call or a person last reopened a resolved issue."}, {"name": "created_at", "type": "string (date-time)", "required": true, "description": ""}, {"name": "updated_at", "type": "string (date-time)", "required": true, "description": ""}, {"name": "tickets", "type": "object[]", "required": false, "description": "Asana or Linear tickets linked to this issue", "children": [{"name": "provider", "type": "string", "required": true, "description": "asana or linear"}, {"name": "url", "type": "string", "required": true, "description": ""}, {"name": "identifier", "type": "string or null", "required": false, "description": "the tracker's key, e.g. ENG-123; null for Asana"}]}]} />
 
 ## Status codes
 
@@ -50,7 +50,8 @@ curl --request PUT \
     "status": "<string>",
     "priority": "<string>",
     "assignee_id": "869f72a4-86e5-576f-853b-7365da3bce7d",
-    "due_date": "2026-01-01"
+    "due_date": "2026-01-01",
+    "resolved": true
   }'
 ```
 
@@ -73,8 +74,17 @@ curl --request PUT \
   "cluster_id": "b8d82dfa-a6dd-56f6-bbd4-743babc7fe95",
   "first_seen_at": "2026-01-01T00:00:00Z",
   "last_seen_at": "2026-01-01T00:00:00Z",
+  "resolved_at": "2026-01-01T00:00:00Z",
+  "reopened_at": "2026-01-01T00:00:00Z",
   "created_at": "2026-01-01T00:00:00Z",
-  "updated_at": "2026-01-01T00:00:00Z"
+  "updated_at": "2026-01-01T00:00:00Z",
+  "tickets": [
+    {
+      "provider": "<string>",
+      "url": "<string>",
+      "identifier": "<string>"
+    }
+  ]
 }
 ```
 
