@@ -5,7 +5,7 @@ description: "Test your agent under many conversations at once."
 
 Run a load test before a launch or a busy period, to see how your agent and your telephony hold up when many customers contact it at once.
 
-<img src="/images/load-testing.png" alt="The traffic step of a new load test, with the start time, the three numbers and the concurrency graph" />
+<img src="/images/load-testing.png" alt="The traffic step of a new load test, with the four shapes, the three numbers, the graph and the split between two Digital Humans" />
 
 ## Schedule a load test
 
@@ -15,19 +15,26 @@ Open **Load Testing** and select **Create**. A new load test has three steps.
   <Step title="Name it and pick the agent">
     The agent must be a voice agent with a phone number or a SIP address.
   </Step>
-  <Step title="Set up the Digital Human">
-    Pick who talks to your agent.
+  <Step title="Write the script">
+    The Digital Human in a load test follows a script. It says your lines in order and uses no AI, so every conversation is the same and you can run many at once.
 
-    - **Scripted digital human** says your steps in order. It uses no AI, so it costs the least and the most can run at the same time.
-    - **Full digital human** talks in its own words from an intent. It uses AI, so it costs more and fewer can run at the same time.
+    Write the lines yourself, or upload the call flow and let Bluejay write them. See [Write a script](#write-a-script).
 
-    A test can have up to 3 callers of the same kind. **Volume split** sets the share of the conversations each one takes.
+    **Add caller** adds another Digital Human with its own script, to mix different conversations in one test.
   </Step>
   <Step title="Set the traffic">
-    Pick a start time, then set how many conversations to run, how long each one lasts, and how long the whole test lasts. The graph shows how many conversations run at the same time, and the red line is the most you can run at your start time.
+    Pick when the test starts, then pick a shape:
 
-    - To lower the peak without dropping conversations, make the test longer.
-    - To make the traffic rise and fall, select **Add increment** or click the graph to split it, then drag a dot up or down.
+    - **Steady** holds one level for the whole test.
+    - **Ramp up** climbs to the peak in steps.
+    - **Spike** holds a level, then bursts to the peak.
+    - **Custom** lets you draw your own.
+
+    Then set the three numbers: **Conversations at once**, **Test length in minutes** and **Minutes per conversation**.
+
+    The graph shows how many conversations run at the same time. Each dot is a level. Drag a dot up or down to change it. With **Custom**, select **Add increment** or click the graph to split it.
+
+    With more than one Digital Human, the graph shades the share each one takes. Set the shares under **Split between your digital humans**.
   </Step>
 </Steps>
 
@@ -37,14 +44,24 @@ You can edit or cancel a scheduled test until 30 minutes before it starts. To mo
 
 ## Write a script
 
-Each step of a script is a phrase, DTMF keys, or a silence. The Digital Human plays them in order.
+Each line of a script is something the Digital Human does: **Say** a phrase, **Press keys**, or **Stay silent** for a number of seconds. The Digital Human plays the lines in order.
 
-- **Caller speaks first** makes step 1 open the conversation. Turn it off when your agent greets first.
-- A later step can wait for an exact phrase from your agent before it plays.
+- **Who talks first** sets who opens the conversation. Select **Your agent** when your agent greets first.
+- **Your agent's turn** sets when the Digital Human plays its next line. **Anything** waits for your agent to finish speaking. **Phrase** waits for exact words from your agent. Use 4 or more words, exactly as your agent says them.
+
+### Upload the expected script
+
+Under the script, **Provide Bluejay with the expected script** takes a file of the flow you expect the call to follow. Bluejay turns it into script lines, and you can edit them before you save.
+
+The file can be TXT, Markdown, CSV, JSON or PDF, up to 2 MB.
 
 ## Start times and limits
 
-Bluejay holds capacity for your test, so only open times appear. A larger test has fewer open times. The traffic step shows the longest a test can run and the most conversations you can run at once for your start time. To test more, [contact the Bluejay team](https://cal.com/rohanv/15min).
+- **Now** starts the test after 3 check conversations pass. **Pick a time** shows the open start times.
+- Bluejay holds capacity for your test, so only open times appear. A larger test has fewer open times.
+- One test can run up to 500 conversations at once. The graph shows the limit as a red line when your plan gets close to it.
+
+To test more, [contact the Bluejay team](https://cal.com/rohanv/15min).
 
 ## Credits
 
@@ -52,12 +69,21 @@ The traffic step shows the estimated credits and your balance before you schedul
 
 ## While the test runs
 
-- Bluejay places a few check conversations just before the start. If none connect, the test does not start, and you can schedule a new time.
+- Bluejay places 3 check conversations before the start. If none connect, the test does not start, and you can schedule a new time.
+- The test stops itself if your agent stops answering.
 - **Stop test** stops new conversations. Conversations in progress finish, and the report covers everything that ran.
 
 ## Read the results
 
-When the test completes, the report shows the peak that ran against the peak you scheduled, the failed conversations by cause, and the live conversations for each minute.
+When the test completes, the report shows:
+
+- **Maximum achieved concurrency**, the most conversations that ran at the same time.
+- The completed conversations, the **Answer rate** and the failures.
+- **Time to pick up**, how long your agent took to answer.
+- The conversations that ran at the same time against your plan, with a line for each Digital Human.
+- The failed conversations by reason. Select one to open it.
+
+**Export** saves the report as a PDF.
 
 ## Related
 
