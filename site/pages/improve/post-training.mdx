@@ -1,0 +1,280 @@
+---
+title: "Post-training"
+description: "A model trained on your own traffic, and the results behind it."
+---
+
+Bluejay Inference post-trains an open model on the conversations you already send us. We build it hand in hand with your team, deliver it to you, and keep improving it after that. Read how we work together, then what post-training is measured to do.
+
+## How it works
+
+You see every step, and you sign off on the bar the model has to clear before we train anything.
+
+<Steps>
+  <Step title="Get your traces">
+    We work with your engineers to get your agent's OpenTelemetry trace spans into Bluejay. See [Traces](/monitor/traces).
+  </Step>
+  <Step title="Find the failures">
+    From your spans, we extract the places your model fails and go through them with you. Each one becomes something the new model learns from.
+  </Step>
+  <Step title="Agree on the rubric">
+    We write the rubric with you from those failures, and you sign off on it before training starts. It describes what good looks like for your agent: the behaviors it has to get right, and the latency and cost it has to hit. The model is done when it meets the rubric.
+  </Step>
+  <Step title="Train the model">
+    We take an open model and train it against the rubric. After each round we score it next to your current model, so you see the gap close.
+  </Step>
+  <Step title="Delivery">
+    We deliver the model to you once it meets the rubric, with its scores next to your current model.
+  </Step>
+</Steps>
+
+## After delivery
+
+Post-training does not stop at delivery. If you opt in, on a recurring cadence, every one to three weeks, we review your model's weights and update them for your newest use cases.
+
+## How to read these
+
+Every number is quoted from the source linked under its table. Models fall into three types.
+
+| Type | Meaning |
+|---|---|
+| Post-trained | An open model trained further for one job. This is what Bluejay Inference produces. |
+| Closed frontier | A general-purpose API model, run as it ships. |
+| Open base | The same open model before post-training, where the source published it. |
+
+<Warning>
+  These are other people's published results on their own tasks, not a promise about yours. A post-trained model beats a frontier model on the job it was trained for. It is not a general-purpose replacement. Where the publisher also sells the winning model, the source line says vendor.
+</Warning>
+
+## Accuracy
+
+<Tabs>
+  <Tab title="Healthcare">
+    Answering clinicians' questions about cancer patients' case summaries, scored by F1.
+
+    <BenchmarkBars data="Mistral 7B, fine-tuned|63.1|63.1%|post-trained; GPT-5.2|24.2|24.2%|frontier; Gemini 3 Flash|20.4|20.4%|frontier" />
+
+    | Model | F1 | Type |
+    |---|---|---|
+    | Mistral 7B, fine-tuned | 63.1% | Post-trained |
+    | GPT-5.2 | 24.2% | Closed frontier |
+    | Gemini 3 Flash | 20.4% | Closed frontier |
+
+    Peer reviewed. A LoRA fine-tune of the open RoMistral-7B. The closed models ran zero-shot.
+
+    Source: [npj Digital Medicine, 2026](https://www.nature.com/articles/s41746-026-02465-0). Independent.
+  </Tab>
+
+  <Tab title="Insurance">
+    Processing medical insurance claims, scored by accuracy.
+
+    <BenchmarkBars data="Nemotron 3.5 Super VL, post-trained|72|72%|post-trained; Claude Opus 5|38|38%|frontier; Nemotron 3.5 Super VL|28|28%|open" />
+
+    | Model | Accuracy | Type |
+    |---|---|---|
+    | Nemotron 3.5 Super VL, post-trained | 72% | Post-trained |
+    | Claude Opus 5 | 38% | Closed frontier |
+    | Nemotron 3.5 Super VL | 28% | Open base |
+
+    Approximate values read from NVIDIA's chart.
+
+    Source: [NVIDIA via VentureBeat, 2026](https://venturebeat.com/technology/nvidias-new-open-nemotron-3-5-super-vl-with-post-training-beats-claude-opus-5-gpt-6-1-sol-on-specialized-task-benchmarks). Vendor.
+  </Tab>
+
+  <Tab title="Travel">
+    Planning trips that meet every constraint a traveler gives, using booking tools, scored by pass rate.
+
+    <BenchmarkBars data="Qwen3 32B, RL post-trained|47.0|47.0%|post-trained; GPT-5 (high)|21.2|21.2%|frontier; o3 (high)|11.3|11.3%|frontier; Qwen3 32B|0.6|0.6%|open" />
+
+    | Model | Pass rate | Type |
+    |---|---|---|
+    | Qwen3 32B, RL post-trained | 47.0% | Post-trained |
+    | GPT-5 (high) | 21.2% | Closed frontier |
+    | o3 (high) | 11.3% | Closed frontier |
+    | Qwen3 32B | 0.6% | Open base |
+
+    Source: [LinkedIn, arXiv, 2025](https://arxiv.org/abs/2509.25779). Independent.
+  </Tab>
+
+  <Tab title="Telecom">
+    Troubleshooting networks and answering on 3GPP and O-RAN specs, across 7 GSMA benchmarks, scored by mean score.
+
+    <BenchmarkBars data="Qwen3.5 27B, post-trained|89.6|89.6%|post-trained; Gemini 3.1 Pro|75.6|75.6%|frontier; Claude Opus 4.6|73.3|73.3%|frontier; GPT-5|71.9|71.9%|frontier; Qwen3.5 27B|64.2|64.2%|open" />
+
+    | Model | Mean score | Type |
+    |---|---|---|
+    | Qwen3.5 27B, post-trained | 89.6% | Post-trained |
+    | Gemini 3.1 Pro | 75.6% | Closed frontier |
+    | Claude Opus 4.6 | 73.3% | Closed frontier |
+    | GPT-5 | 71.9% | Closed frontier |
+    | Qwen3.5 27B | 64.2% | Open base |
+
+    Source: [Zhejiang, Khalifa, Michigan, arXiv, 2026](https://arxiv.org/abs/2609.25356). Independent.
+  </Tab>
+
+  <Tab title="Voice">
+    Long multi-turn voice-agent calls with tool use and instruction following, scored by accuracy.
+
+    <BenchmarkBars data="Ultravox v0.7, on GLM 4.6|97.7|97.7%|post-trained; GPT Realtime|86.7|86.7%|frontier; Gemini Live|86.0|86.0%|frontier" />
+
+    | Model | Accuracy | Type |
+    |---|---|---|
+    | Ultravox v0.7, on GLM 4.6 | 97.7% | Post-trained |
+    | GPT Realtime | 86.7% | Closed frontier |
+    | Gemini Live | 86.0% | Closed frontier |
+
+    Source: [Ultravox, on Pipecat's public eval, 2026](https://www.ultravox.ai/blog/why-speech-to-speech-is-the-future-for-ai-voice-agents-unpacking-the-aiewf-eval). Vendor.
+  </Tab>
+
+  <Tab title="Retail">
+    An agent reviewing product listings for taxonomy, brand and attribute checks, scored by task score.
+
+    <BenchmarkBars data="Qwen3.5 9B, RL post-trained|87.3|87.3%|post-trained; Gemini 3.1 Pro|76.9|76.9%|frontier; GPT-5.6 Sol|71|71%|frontier; GPT-5.5|70|70%|frontier; Qwen3.5 9B|64.2|64.2%|open" />
+
+    | Model | Task score | Type |
+    |---|---|---|
+    | Qwen3.5 9B, RL post-trained | 87.3% | Post-trained |
+    | Gemini 3.1 Pro | 76.9% | Closed frontier |
+    | GPT-5.6 Sol | 71% | Closed frontier |
+    | GPT-5.5 | 70% | Closed frontier |
+    | Qwen3.5 9B | 64.2% | Open base |
+
+    Source: [Fermisense, 2026](https://fermisense.com/when-machines-take-the-wheel/). Vendor.
+  </Tab>
+
+  <Tab title="Customer support">
+    Understanding what a customer wants from their message, across 27 support intents, scored by intent accuracy.
+
+    <BenchmarkBars data="Nemotron 3.5 30B-A3B, RL post-trained|99.2|99.2%|post-trained; Claude Sonnet 5|90.3|90.3%|frontier; Nemotron 3.5 30B-A3B|71.1|71.1%|open" />
+
+    | Model | Intent accuracy | Type |
+    |---|---|---|
+    | Nemotron 3.5 30B-A3B, RL post-trained | 99.2% | Post-trained |
+    | Claude Sonnet 5 | 90.3% | Closed frontier |
+    | Nemotron 3.5 30B-A3B | 71.1% | Open base |
+
+    That is 12 times fewer errors than Claude Sonnet 5, 0.8% against 9.7%.
+
+    Source: [AgileRL with NVIDIA, 2026](https://www.agilerl.com/blog/partnering-with-nvidia-for-post-training-nemotron-models-to-beat-frontier-apis). Vendor.
+  </Tab>
+</Tabs>
+
+## Cost
+
+Lower is better. Each table carries quality on the same job, so the saving reads like for like rather than as a trade.
+
+<Tabs>
+  <Tab title="Answer grounding">
+    Cost per 1,000 answers checked for unsupported claims, at the same accuracy as GPT-6 Sol.
+
+    <BenchmarkBars data="GPT-6 Sol|9.54|$9.54|frontier; Nemotron Nano 8B, fine-tuned|0.051|$0.051|post-trained" lowerIsBetter />
+
+    | Model | Cost | Accuracy | Type |
+    |---|---|---|---|
+    | GPT-6 Sol | $9.54 | 96.3% | Closed frontier |
+    | Nemotron Nano 8B, fine-tuned | $0.051 | 96.1% | Post-trained |
+
+    The fine-tune is priced at GPU cost and GPT-6 Sol at API price.
+
+    Source: [Zeta via Fireworks SII, 2026](https://fireworks.ai/specialized-intelligence-index/benchmarks/marketing/aim-grounding). Vendor.
+  </Tab>
+
+  <Tab title="Retail agent">
+    Cost per 1,000 product listings reviewed, with the post-trained model also the most accurate.
+
+    <BenchmarkBars data="Claude Fable 5|111|$111|frontier; GPT-5.5|34|$34|frontier; GPT-5.6 Sol|29|$29|frontier; Gemini 3.1 Pro|19|$19|frontier; Qwen3.5 9B, RL post-trained|0.5|$0.5|post-trained" lowerIsBetter />
+
+    | Model | Cost | Task score | Type |
+    |---|---|---|---|
+    | Claude Fable 5 | $111 | 76% | Closed frontier |
+    | GPT-5.5 | $34 | 70% | Closed frontier |
+    | GPT-5.6 Sol | $29 | 71% | Closed frontier |
+    | Gemini 3.1 Pro | $19 | 76.9% | Closed frontier |
+    | Qwen3.5 9B, RL post-trained | $0.5 | 87.3% | Post-trained |
+
+    Source: [Fermisense, 2026](https://fermisense.com/when-machines-take-the-wheel/). Vendor.
+  </Tab>
+
+  <Tab title="Phone agent">
+    Cost per hour of calls for an LLM phone agent, at a pass rate close to Haiku 5.5.
+
+    <BenchmarkBars data="Claude Haiku 5.5|0.206|$0.206|frontier; GPT-5 mini|0.088|$0.088|frontier; DeepSeek V4.1 Flash|0.031|$0.031|open" lowerIsBetter />
+
+    | Model | Cost per hour | pass^5 | Type |
+    |---|---|---|---|
+    | Claude Haiku 5.5 | $0.206 | 62.2% | Closed frontier |
+    | GPT-5 mini | $0.088 | 12.8% | Closed frontier |
+    | DeepSeek V4.1 Flash | $0.031 | 57.8% | Open base |
+
+    Open weights before any post-training. Post-training keeps the open-model price.
+
+    Source: [Bluejay Labs, CALLM, 2026](https://research.getbluejay.ai/benchmarks/callm/leaderboard). Independent.
+  </Tab>
+</Tabs>
+
+## Latency
+
+Lower is better, again with quality alongside.
+
+<Tabs>
+  <Tab title="Tool routing">
+    Seconds to pick the right tools for a request, with the fine-tunes also more accurate.
+
+    <BenchmarkBars data="GPT-6.1 Sol|2.08|2.08 s|frontier; GPT-5.6 Sol|1.63|1.63 s|frontier; Llama Nemotron 8B, fine-tuned|0.621|0.621 s|post-trained; Nemotron 3.5 30B-A3B, fine-tuned|0.332|0.332 s|post-trained" lowerIsBetter />
+
+    | Model | Latency | Accuracy | Type |
+    |---|---|---|---|
+    | GPT-6.1 Sol | 2.08 s | 89.3% | Closed frontier |
+    | GPT-5.6 Sol | 1.63 s | 89.1% | Closed frontier |
+    | Llama Nemotron 8B, fine-tuned | 0.621 s | 92.8% | Post-trained |
+    | Nemotron 3.5 30B-A3B, fine-tuned | 0.332 s | 94.7% | Post-trained |
+
+    Source: [Zeta via Fireworks SII, 2026](https://fireworks.ai/specialized-intelligence-index/benchmarks/marketing/aim-routing). Vendor.
+  </Tab>
+
+  <Tab title="Care documentation">
+    Time to first token writing care-management notes, rated higher by clinicians.
+
+    <BenchmarkBars data="Claude Opus 4.6|2426|2,426 ms|frontier; MedGemma 4B, fine-tuned|491|491 ms|post-trained" lowerIsBetter />
+
+    | Model | Time to first token | Clinician rating | Type |
+    |---|---|---|---|
+    | Claude Opus 4.6 | 2,426 ms | 3.3 of 5 | Closed frontier |
+    | MedGemma 4B, fine-tuned | 491 ms | 3.58 of 5 | Post-trained |
+
+    Source: [Innovaccer, 2026](https://innovaccer.ai/resources/blogs/sara-slms-care-documentation-and-planning). Vendor.
+  </Tab>
+
+  <Tab title="Voice agent">
+    Median response time on long voice-agent calls, with the post-trained model the most accurate.
+
+    <BenchmarkBars data="Gemini Live|2.624|2.624 s|frontier; GPT Realtime|1.536|1.536 s|frontier; Ultravox v0.7, on GLM 4.6|0.864|0.864 s|post-trained" lowerIsBetter />
+
+    | Model | Median response | Accuracy | Type |
+    |---|---|---|---|
+    | Gemini Live | 2.624 s | 86.0% | Closed frontier |
+    | GPT Realtime | 1.536 s | 86.7% | Closed frontier |
+    | Ultravox v0.7, on GLM 4.6 | 0.864 s | 97.7% | Post-trained |
+
+    Source: [Ultravox, on Pipecat's public eval, 2026](https://www.ultravox.ai/blog/why-speech-to-speech-is-the-future-for-ai-voice-agents-unpacking-the-aiewf-eval). Vendor.
+  </Tab>
+
+  <Tab title="Phone agent">
+    Median response latency per turn for an LLM phone agent, at a pass rate close to Haiku 5.5.
+
+    <BenchmarkBars data="Claude Haiku 5.5|963|963 ms|frontier; GPT-5 mini|784|784 ms|frontier; DeepSeek V4.1 Flash|476|476 ms|open" lowerIsBetter />
+
+    | Model | Median latency | pass^5 | Type |
+    |---|---|---|---|
+    | Claude Haiku 5.5 | 963 ms | 62.2% | Closed frontier |
+    | GPT-5 mini | 784 ms | 12.8% | Closed frontier |
+    | DeepSeek V4.1 Flash | 476 ms | 57.8% | Open base |
+
+    Open weights before any post-training.
+
+    Source: [Bluejay Labs, CALLM, 2026](https://research.getbluejay.ai/benchmarks/callm/leaderboard). Independent.
+  </Tab>
+</Tabs>
+
+## Get started
+
+Press **Get my post-trained model** on the Models page. We reach out to start on your traces.

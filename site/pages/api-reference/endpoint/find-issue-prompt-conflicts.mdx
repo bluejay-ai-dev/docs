@@ -1,0 +1,57 @@
+---
+title: "POST /v1/observability/issues/{issue_id}/prompt-conflicts"
+description: "Check an explanation against your agent's prompt."
+api: "POST https://api.getbluejay.ai/v1/observability/issues/{issue_id}/prompt-conflicts"
+playground: "none"
+---
+
+Checks an `expected_behavior` explanation against the newest prompt of the issue's agent, before you [dismiss the issue](/api-reference/endpoint/dismiss-issue). Nothing is saved.
+
+`conflicting_line` is the sentence of the prompt that says the opposite of your explanation. It is `null` when nothing conflicts, when the issue has no agent, or when the check could not run.
+
+{/* GENERATED: from the OpenAPI spec by scripts/generate_api_pages.py. Do not edit by hand. */}
+
+## Path parameters
+
+<FieldTable rows={[{"name": "issue_id", "type": "string (uuid)", "required": true, "description": ""}]} />
+
+## Headers
+
+<FieldTable rows={[{"name": "X-API-Key", "type": "string", "required": true, "description": "API key required to authenticate requests."}]} />
+
+## Request body
+
+<FieldTable rows={[{"name": "explanation", "type": "string", "required": true, "description": "the explanation you are about to send with an expected_behavior dismiss"}]} />
+
+## Response
+
+<FieldTable rows={[{"name": "conflicting_line", "type": "string or null", "required": false, "description": "the sentence of the agent's newest prompt that the explanation contradicts, or null"}]} />
+
+## Status codes
+
+| Status | Meaning |
+|---|---|
+| `200` | Successful Response |
+| `422` | Validation Error |
+
+## Example request
+
+```bash
+curl --request POST \
+  --url https://api.getbluejay.ai/v1/observability/issues/{issue_id}/prompt-conflicts \
+  --header 'X-API-Key: <api-key>' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "explanation": "<string>"
+  }'
+```
+
+## Example response
+
+```json 200
+{
+  "conflicting_line": "<string>"
+}
+```
+
+{/* END GENERATED */}

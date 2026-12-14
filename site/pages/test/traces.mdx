@@ -1,0 +1,65 @@
+---
+title: "Traces"
+description: "See why your agent failed in a simulation."
+---
+
+A trace shows what your agent did on one test call: each model call, tool call, and step, with its timing, tokens, and cost. Bluejay shows it next to the test's score, so you can see why it failed.
+
+<Video src="https://www.youtube.com/embed/wNhFpwT3dTQ" title="wNhFpwT3dTQ" kind="iframe" />
+
+## Send traces with the SDK
+
+Set up [observability](/sdk/observability) in your agent. Then pass the test ID that Bluejay sends with each test call, `X-Simulation-Result-Id`, when the session opens. On real calls it is empty, so the same code works for both.
+
+- **LiveKit:** see [LiveKit Simulations](/sdk/livekit/simulations#see-your-trace-on-each-test).
+- **Pipecat:** see [Pipecat Simulations](/sdk/pipecat/simulations#see-your-trace-on-each-test).
+- **Your own code:** pass it to the session.
+
+```python
+with client.session(call_id, external_agent_id="support-voice", simulation_result_id=test_id):
+    ...
+```
+
+The test ID arrives as a SIP header, a WebSocket upgrade header, or another way that your [integration page](/integrations/overview) describes.
+
+## Use OpenTelemetry instead
+
+If your app already sends OpenTelemetry traces, point an OTLP HTTP exporter at Bluejay:
+
+```python
+import os
+
+from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.export import BatchSpanProcessor
+
+tracer_provider = TracerProvider()
+tracer_provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter(
+    "https://otlp.getbluejay.ai/v1/traces",
+    headers={"X-API-KEY": os.environ["BLUEJAY_API_KEY"]},
+)))
+```
+
+When the call ends, call `tracer_provider.force_flush()`, then send the test ID and the call's trace IDs to [`POST /v1/update-simulation-result`](/api-reference/endpoint/update-simulation-result). Without the flush, the trace can be missing.
+
+```python
+import os
+
+import httpx
+
+async def link_traces(simulation_result_id: str, trace_ids: list[str]) -> None:
+    async with httpx.AsyncClient(timeout=10) as http:
+        response = await http.post(
+            "https://api.getbluejay.ai/v1/update-simulation-result",
+            json={"simulation_result_id": simulation_result_id, "trace_ids": trace_ids},
+            headers={"X-API-Key": os.environ["BLUEJAY_API_KEY"]},
+        )
+        response.raise_for_status()
+```
+
+## Related
+
+- [Traces for production calls](/monitor/traces)
+- [Traces API](/api-reference/endpoint/list-traces)
+- [Traces MCP tools](/mcp/monitoring-tools#monitor)
+- [Trace metric](/test/metrics/deterministic#trace)
