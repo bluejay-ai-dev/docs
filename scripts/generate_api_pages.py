@@ -386,7 +386,7 @@ def generate(spec, method, path, op):
         parts += [""]
     parts += ["## Example request", "", "```bash", curl(spec, method, path, op), "```", ""]
     if resp_schema:
-        sample = example(spec, resp_schema)
+        sample = resp_json["example"] if "example" in resp_json else example(spec, resp_schema)
         if resp_ctype == "application/yaml":
             parts += ["## Example response", "", "```yaml " + code, to_yaml(sample), "```", ""]
         else:
