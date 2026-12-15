@@ -1,0 +1,58 @@
+---
+title: "POST /v1/uptime/monitors/{monitor_id}/incidents/{incident_id}/resolve"
+description: "Resolve an uptime incident."
+api: "POST https://api.getbluejay.ai/v1/uptime/monitors/{monitor_id}/incidents/{incident_id}/resolve"
+playground: "none"
+---
+
+Closes an open incident. The next DOWN check of the monitor opens a new incident. A closed incident returns `409`.
+
+{/* GENERATED: from the OpenAPI spec by scripts/generate_api_pages.py. Do not edit by hand. */}
+
+## Path parameters
+
+<FieldTable rows={[{"name": "monitor_id", "type": "string", "required": true, "description": "The monitor's id, from GET /v1/uptime/monitors."}, {"name": "incident_id", "type": "string (uuid)", "required": true, "description": "The incident's id, from GET /v1/uptime/monitors/{monitor_id}/incidents."}]} />
+
+## Headers
+
+<FieldTable rows={[{"name": "X-API-Key", "type": "string", "required": true, "description": "API key required to authenticate requests."}]} />
+
+## Response
+
+<FieldTable rows={[{"name": "id", "type": "string (uuid)", "required": true, "description": "The incident's id."}, {"name": "monitor_id", "type": "string (uuid)", "required": true, "description": "The monitor the incident belongs to."}, {"name": "opened_at", "type": "string (date-time)", "required": true, "description": "ISO 8601 time the incident opened."}, {"name": "closed_at", "type": "string (date-time) or null", "required": false, "description": "ISO 8601 time the incident closed. Null while it is open."}, {"name": "close_reason", "type": "string or null", "required": false, "description": "recovered: the monitor came back up. resolved: a user closed it.", "values": ["recovered", "resolved"]}, {"name": "acknowledged_at", "type": "string (date-time) or null", "required": false, "description": "ISO 8601 time a user acknowledged the incident."}, {"name": "acknowledged_by", "type": "string (uuid) or null", "required": false, "description": "User id of who acknowledged the incident."}, {"name": "resolved_by", "type": "string (uuid) or null", "required": false, "description": "User id of who resolved the incident."}, {"name": "last_check_id", "type": "string (uuid) or null", "required": false, "description": "The latest check of the incident."}, {"name": "last_reminder_at", "type": "string (date-time) or null", "required": false, "description": "ISO 8601 time of the latest reminder alert."}, {"name": "reminder_count", "type": "integer", "required": false, "description": "Reminder alerts sent for the incident.", "default": 0}, {"name": "status", "type": "string", "required": true, "description": "open, acknowledged, recovered or resolved."}]} />
+
+## Status codes
+
+| Status | Meaning |
+|---|---|
+| `200` | Successful Response |
+| `422` | Validation Error |
+
+## Example request
+
+```bash
+curl --request POST \
+  --url https://api.getbluejay.ai/v1/uptime/monitors/{monitor_id}/incidents/{incident_id}/resolve \
+  --header 'X-API-Key: <api-key>'
+```
+
+## Example response
+
+```json 200
+{
+  "id": "b3addeb0-34bb-57fa-8c77-28d483328041",
+  "monitor_id": "12e02d9d-2e39-5475-bdb4-05a31af9a82a",
+  "opened_at": "2026-01-01T00:00:00Z",
+  "closed_at": "2026-01-01T00:00:00Z",
+  "close_reason": "recovered",
+  "acknowledged_at": "2026-01-01T00:00:00Z",
+  "acknowledged_by": "88e63f9f-8e49-5fd1-81d8-03a012a5f65a",
+  "resolved_by": "4ec27045-e359-5abf-8dd8-37b290bfd26b",
+  "last_check_id": "a76c454a-8cc1-51fc-8e31-92e9ca3451e0",
+  "last_reminder_at": "2026-01-01T00:00:00Z",
+  "reminder_count": 0,
+  "status": "<string>"
+}
+```
+
+{/* END GENERATED */}

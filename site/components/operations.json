@@ -1590,7 +1590,7 @@
     "path": "/v1/uptime/monitors",
     "summary": "Create Uptime Monitor",
     "params": [],
-    "body": "{\n  \"agent_id\": 123,\n  \"frequency\": \"5m\",\n  \"active_window\": {\n    \"days\": [\n      \"monday\"\n    ],\n    \"start_time\": \"<string>\",\n    \"end_time\": \"<string>\",\n    \"timezone\": \"<string>\"\n  },\n  \"checks\": [\n    {}\n  ],\n  \"notifications\": {},\n  \"enabled\": true,\n  \"start_at\": \"<string>\"\n}",
+    "body": "{\n  \"reminder_interval_minutes\": 123,\n  \"max_reminders\": 123,\n  \"agent_id\": 123,\n  \"frequency_minutes\": 5,\n  \"active_window\": {\n    \"days\": [\n      \"monday\"\n    ],\n    \"start_time\": \"<string>\",\n    \"end_time\": \"<string>\",\n    \"timezone\": \"<string>\"\n  },\n  \"notifications\": {\n    \"slack\": {\n      \"channel\": \"<string>\",\n      \"team_id\": \"<string>\",\n      \"notify_channel\": false\n    },\n    \"email\": {\n      \"scope\": \"all\",\n      \"addresses\": [\n        \"<string>\"\n      ]\n    },\n    \"pagerduty\": false,\n    \"betterstack\": false,\n    \"incidentio\": false,\n    \"notify_on_recovery\": true\n  },\n  \"enabled\": true,\n  \"start_at\": \"<string>\",\n  \"test_case_id\": 123,\n  \"metrics\": [\n    {\n      \"metric_id\": \"b76109e1-c927-5b2f-9865-23d5052babd3\",\n      \"threshold_operator\": \"lt\",\n      \"threshold_value\": \"<string>\",\n      \"runs_three_times\": true,\n      \"enabled\": true,\n      \"impacts_uptime\": true\n    }\n  ],\n  \"alert_after_downs\": 1,\n  \"recover_after_ups\": 2,\n  \"override_number_conflict\": false\n}",
     "bodyType": "application/json"
   },
   {
@@ -1606,7 +1606,7 @@
         "required": true
       }
     ],
-    "body": "{\n  \"agent_id\": 123,\n  \"frequency\": \"<string>\",\n  \"active_window\": {\n    \"days\": [\n      \"monday\"\n    ],\n    \"start_time\": \"<string>\",\n    \"end_time\": \"<string>\",\n    \"timezone\": \"<string>\"\n  },\n  \"checks\": [\n    {}\n  ],\n  \"notifications\": {},\n  \"enabled\": true,\n  \"start_at\": \"<string>\"\n}",
+    "body": "{\n  \"reminder_interval_minutes\": 123,\n  \"max_reminders\": 123,\n  \"agent_id\": 123,\n  \"frequency_minutes\": 123,\n  \"active_window\": {\n    \"days\": [\n      \"monday\"\n    ],\n    \"start_time\": \"<string>\",\n    \"end_time\": \"<string>\",\n    \"timezone\": \"<string>\"\n  },\n  \"notifications\": {\n    \"slack\": {\n      \"channel\": \"<string>\",\n      \"team_id\": \"<string>\",\n      \"notify_channel\": false\n    },\n    \"email\": {\n      \"scope\": \"all\",\n      \"addresses\": [\n        \"<string>\"\n      ]\n    },\n    \"pagerduty\": false,\n    \"betterstack\": false,\n    \"incidentio\": false,\n    \"notify_on_recovery\": true\n  },\n  \"enabled\": true,\n  \"start_at\": \"<string>\",\n  \"test_case_id\": 123,\n  \"metrics\": [\n    {\n      \"metric_id\": \"b76109e1-c927-5b2f-9865-23d5052babd3\",\n      \"threshold_operator\": \"lt\",\n      \"threshold_value\": \"<string>\",\n      \"runs_three_times\": true,\n      \"enabled\": true,\n      \"impacts_uptime\": true\n    }\n  ],\n  \"alert_after_downs\": 123,\n  \"recover_after_ups\": 123,\n  \"override_number_conflict\": false\n}",
     "bodyType": "application/json"
   },
   {
@@ -1663,10 +1663,10 @@
   },
   {
     "group": "Uptime Monitors",
-    "slug": "api-reference/endpoint/resolve-uptime-incidents",
-    "method": "POST",
-    "path": "/v1/uptime/monitors/{monitor_id}/incidents/resolve",
-    "summary": "Resolve Uptime Incidents",
+    "slug": "api-reference/endpoint/list-uptime-incidents",
+    "method": "GET",
+    "path": "/v1/uptime/monitors/{monitor_id}/incidents",
+    "summary": "List Uptime Incidents",
     "params": [
       {
         "name": "monitor_id",
@@ -1679,10 +1679,10 @@
   },
   {
     "group": "Uptime Monitors",
-    "slug": "api-reference/endpoint/resolve-uptime-check",
+    "slug": "api-reference/endpoint/acknowledge-uptime-incident",
     "method": "POST",
-    "path": "/v1/uptime/monitors/{monitor_id}/checks/{check_id}/resolve",
-    "summary": "Resolve Uptime Check",
+    "path": "/v1/uptime/monitors/{monitor_id}/incidents/{incident_id}/acknowledge",
+    "summary": "Acknowledge Uptime Incident",
     "params": [
       {
         "name": "monitor_id",
@@ -1700,10 +1700,10 @@
   },
   {
     "group": "Uptime Monitors",
-    "slug": "api-reference/endpoint/unresolve-uptime-check",
+    "slug": "api-reference/endpoint/resolve-uptime-incident",
     "method": "POST",
-    "path": "/v1/uptime/monitors/{monitor_id}/checks/{check_id}/unresolve",
-    "summary": "Unresolve Uptime Check",
+    "path": "/v1/uptime/monitors/{monitor_id}/incidents/{incident_id}/resolve",
+    "summary": "Resolve Uptime Incident",
     "params": [
       {
         "name": "monitor_id",
@@ -1739,6 +1739,16 @@
     ],
     "body": null,
     "bodyType": null
+  },
+  {
+    "group": "Uptime Monitors",
+    "slug": "api-reference/endpoint/check-uptime-monitor-number",
+    "method": "POST",
+    "path": "/v1/uptime/monitors/number-check",
+    "summary": "Check Uptime Monitor Number",
+    "params": [],
+    "body": "{\n  \"agent_id\": 123,\n  \"test_case_id\": 123,\n  \"monitor_id\": \"12e02d9d-2e39-5475-bdb4-05a31af9a82a\"\n}",
+    "bodyType": "application/json"
   },
   {
     "group": "Issues",

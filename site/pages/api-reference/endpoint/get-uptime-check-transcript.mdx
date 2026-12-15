@@ -11,7 +11,7 @@ Returns the transcript of one check. Exactly one of `transcript_url` and `transc
 
 ## Path parameters
 
-<FieldTable rows={[{"name": "monitor_id", "type": "string", "required": true, "description": ""}, {"name": "check_id", "type": "string", "required": true, "description": ""}]} />
+<FieldTable rows={[{"name": "monitor_id", "type": "string", "required": true, "description": "The monitor's id, from GET /v1/uptime/monitors."}, {"name": "check_id", "type": "string", "required": true, "description": ""}]} />
 
 ## Headers
 
@@ -19,7 +19,7 @@ Returns the transcript of one check. Exactly one of `transcript_url` and `transc
 
 ## Response
 
-The response is JSON.
+<FieldTable rows={[{"name": "transcript_url", "type": "string or null", "required": false, "description": "Signed URL of the transcript file."}, {"name": "transcript", "type": "object[] or null", "required": false, "description": "The transcript turns, when there is no transcript file."}, {"name": "recording_url", "type": "string or null", "required": false, "description": "Signed URL of the call recording."}]} />
 
 ## Status codes
 
@@ -34,6 +34,18 @@ The response is JSON.
 curl --request GET \
   --url https://api.getbluejay.ai/v1/uptime/monitors/{monitor_id}/checks/{check_id}/transcript \
   --header 'X-API-Key: <api-key>'
+```
+
+## Example response
+
+```json 200
+{
+  "transcript_url": "<string>",
+  "transcript": [
+    {}
+  ],
+  "recording_url": "<string>"
+}
 ```
 
 {/* END GENERATED */}

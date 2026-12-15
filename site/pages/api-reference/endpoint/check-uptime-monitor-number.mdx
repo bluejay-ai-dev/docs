@@ -1,0 +1,54 @@
+---
+title: "POST /v1/uptime/monitors/number-check"
+description: "Check an uptime monitor's phone number."
+api: "POST https://api.getbluejay.ai/v1/uptime/monitors/number-check"
+playground: "none"
+---
+
+Shows whether a monitor for this agent and digital human reserves a phone number, and the conflict a save would return. It changes nothing. Send `monitor_id` when you edit a monitor, so its own number does not count as a conflict.
+
+{/* GENERATED: from the OpenAPI spec by scripts/generate_api_pages.py. Do not edit by hand. */}
+
+## Headers
+
+<FieldTable rows={[{"name": "X-API-Key", "type": "string", "required": true, "description": "API key required to authenticate requests."}]} />
+
+## Request body
+
+<FieldTable rows={[{"name": "agent_id", "type": "integer", "required": true, "description": "The agent to check: its Bluejay agent id."}, {"name": "test_case_id", "type": "integer", "required": true, "description": "The digital human that runs every check."}, {"name": "monitor_id", "type": "string (uuid) or null", "required": false, "description": "The monitor being edited, so its own number doesn't count against it."}]} />
+
+## Response
+
+<FieldTable rows={[{"name": "reserves_number", "type": "boolean", "required": true, "description": "True when the digital human reserves a phone number for the agent."}, {"name": "conflict", "type": "object or null", "required": false, "description": "The 409 detail a create or update would return. Null when there is no conflict."}]} />
+
+## Status codes
+
+| Status | Meaning |
+|---|---|
+| `200` | Successful Response |
+| `422` | Validation Error |
+
+## Example request
+
+```bash
+curl --request POST \
+  --url https://api.getbluejay.ai/v1/uptime/monitors/number-check \
+  --header 'X-API-Key: <api-key>' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "agent_id": 123,
+    "test_case_id": 123,
+    "monitor_id": "12e02d9d-2e39-5475-bdb4-05a31af9a82a"
+  }'
+```
+
+## Example response
+
+```json 200
+{
+  "reserves_number": true,
+  "conflict": {}
+}
+```
+
+{/* END GENERATED */}
