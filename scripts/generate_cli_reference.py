@@ -1,4 +1,4 @@
-"""Write one page per CLI resource in site/pages/cli/commands/ and the CLI tab's Commands nav, from `bluejay help --all --json`.
+"""Write one page per CLI resource in site/pages/cli/commands/ and the CLI commands nav in the CI/CD tab, from `bluejay help --all --json`.
 
 Run it after a CLI or MCP tool change, logged in to the CLI:
     python3 scripts/generate_cli_reference.py
@@ -90,11 +90,12 @@ for name, cmds in by_resource.items():
     (OUT / f"{name}.mdx").write_text("\n".join(lines) + "\n")
 
 docs = json.loads((SITE / "docs.json").read_text())
-cli = next(t for t in docs["navigation"]["tabs"] if t["tab"] == "CLI")
-cli["groups"] = [g for g in cli["groups"] if g["group"] != "Commands"] + [{"group": "Commands", "pages": [
+cicd = next(t for t in docs["navigation"]["tabs"] if t["tab"] == "CI/CD")
+commands_group = next(g for g in cicd["groups"] if g["group"] == "CLI commands")
+commands_group["pages"] = [
     {"group": area, "icon": icon, "collapsed": True,
      "pages": [{"page": f"cli/commands/{r}", "label": r} for r in names.split() if r in by_resource]}
     for area, (icon, names) in AREAS.items()
-]}]
+]
 (SITE / "docs.json").write_text(json.dumps(docs, indent=2, ensure_ascii=False) + "\n")
 print(f"Wrote {len(commands)} commands on {len(by_resource)} pages")
