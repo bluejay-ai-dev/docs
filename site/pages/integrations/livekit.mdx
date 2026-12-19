@@ -170,6 +170,10 @@ async def report_tool_call(room, tool_name, parameters, output):
 
 ## Traces
 
+The SDK is the recommended way to see your trace on each test. Add [observability](/sdk/livekit/observability), then pass the test ID as [LiveKit Simulations](/sdk/livekit/simulations#see-your-trace-on-each-test) describes.
+
+<Accordion title="Without the SDK">
+
 Export OpenTelemetry traces to Bluejay, and link them to the result at shutdown.
 
 ```python
@@ -217,14 +221,18 @@ ctx.add_shutdown_callback(on_shutdown)
 
 Call `force_flush()` before the POST, or the trace can be missing.
 
+</Accordion>
+
 </Tab>
 <Tab title="Monitor">
 
-To score your live calls from the worker, use the [SDK](/sdk/livekit/overview). The code and webhook below are the paths that do not install it. Use the code path if you need tool calls and you are not using the SDK.
+The recommended way to score your live calls from the worker is the [SDK](/sdk/livekit/overview). The code and webhook below are the paths that do not install it. Use the code path if you need tool calls and you are not using the SDK.
 
 ## Code
 
 Send each finished call to [`/v1/evaluate`](/api-reference/endpoint/evaluate) with its trace, so Bluejay sees the system prompt and tool calls.
+
+<Accordion title="Without the SDK">
 
 ```python
 import os
@@ -291,6 +299,8 @@ async def entrypoint(ctx: JobContext):
     ctx.add_shutdown_callback(send_to_bluejay)
     await session.start(...)
 ```
+
+</Accordion>
 
 If you also use the webhook, set `bluejay.bypass_webhook` so Bluejay does not get each call twice:
 

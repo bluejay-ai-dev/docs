@@ -3,7 +3,7 @@ title: "Evaluate Human Agent Calls"
 description: "Score human-handled calls like AI calls."
 ---
 
-Use the metrics, alerts, and dashboards you built for AI agents to score calls that a person handled, such as a contact-center representative talking to a customer. You can also use this page to monitor human calls when you have no AI agent.
+Use the metrics, alerts, and dashboards you built for AI agents to score calls that a person handled, such as a contact-center representative talking to a customer. This also works when you have no AI agent.
 
 ## Before you start
 
@@ -19,9 +19,7 @@ Use the metrics, alerts, and dashboards you built for AI agents to score calls t
 
     Use the prompt to describe the team's job and the policies its reps follow. Bluejay reads an agent's context when it [generates metrics](/monitor/metrics) for it.
 
-    Keep human calls on their own agent. Calls on that agent stay separate from your AI agent's calls, and you can compare the two side by side later.
-
-    Each rep on the team gets a label, so you can see every rep on their own. See [Track individual reps](#track-individual-reps).
+    Keep human calls on their own agent, so they stay separate from your AI agent's calls, and you can compare the two later. Each rep on the team gets a label. See [Track individual reps](#track-individual-reps).
   </Step>
   <Step title="Send the calls">
     Send each call to [`POST /v1/evaluate`](/api-reference/endpoint/evaluate) after it ends, with a `recording_url`, a `transcript`, or both. The rep is the `AGENT` and the customer is the `USER`, the same as for an AI agent. To send calls from the Logs page instead, use **Upload**.
@@ -64,9 +62,7 @@ Use the metrics, alerts, and dashboards you built for AI agents to score calls t
     On the Logs page, **Upload** has an **Audio Channel** setting for this. It treats the rep as the first speaker and every call as inbound, and it has no fields for metadata or tags. Use the API for outbound calls or when you need either.
   </Step>
   <Step title="Pick the built-in metrics that fit people">
-    Open the **Metrics** page to see the metrics on your agent. Add more from the **Library** tab.
-
-    These describe a conversation, so they apply to a rep as they do to an AI agent:
+    Add metrics from the **Library** tab of the **Metrics** page. These describe a conversation, so they apply to a rep as they do to an AI agent:
 
     | Metric | What it tells you |
     |---|---|
@@ -208,13 +204,11 @@ Use the metrics, alerts, and dashboards you built for AI agents to score calls t
 
 ## Track individual reps
 
-Every call can carry a **label**, and a label is how Bluejay tracks a rep. Send the rep's id as the `label` on each call. Bluejay then shows that rep on the Logs page, on dashboards, and in the API, next to the rest of the team.
-
-One agent holds the whole team, and each rep is a label on it. This works for a team of ten reps and for a contact center with thousands.
+A **label** is how Bluejay tracks a rep, and Bluejay shows that rep on the Logs page, on dashboards, and in the API. One agent holds the whole team, and each rep is a label on it, whether the team has ten reps or thousands.
 
 ### Send the rep as the label
 
-Add `label` to each call you send to [`POST /v1/evaluate`](/api-reference/endpoint/evaluate). Use the rep's id from your phone system, not a name.
+Send the rep's id from your phone system, not a name, as the `label` on each call to [`POST /v1/evaluate`](/api-reference/endpoint/evaluate).
 
 ```json
 {
@@ -230,7 +224,7 @@ You do not create reps first. The first call with a new label creates it, so a n
 
 <Steps>
   <Step title="Filter Logs by rep">
-    The Logs page has a **Label** column that shows the rep on every call. Add a filter on **Label** and pick a rep to see only their calls. To keep the filter, save it as a **View**, for example "Rep 2217, last 7 days".
+    On the Logs page, filter on **Label** to see one rep's calls. To keep the filter, save it as a **View**, for example "Rep 2217, last 7 days".
   </Step>
   <Step title="Compare reps on a dashboard">
     In a [dashboard](/monitor/dashboards) widget, set **Group By** to **Labels** to draw one bar or series for each rep. Use it to rank reps on a QA metric or to compare handle time. To show one rep, set the label filter at the top of the dashboard.
