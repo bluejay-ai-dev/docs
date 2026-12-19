@@ -47,6 +47,8 @@ Your scheduling agent has `check_availability` and `lookup_patient`. You want to
 2. Set `check_availability` to **Fixed** with `{"slots": ["Thursday 7:40 AM", "Thursday 4:05 PM"]}`. Leave `lookup_patient` on **Generated**.
 3. Create a Digital Human who asks for a Thursday appointment, with the success criterion "The agent reads back the Thursday times that check_availability returned."
 
+The agent gets the Digital Human's own details from the lookup, and Thursday at 7:40 AM and 4:05 PM from the availability check. No real calendar or patient record is read.
+
 <Video src="/videos/mock-tools-elevenlabs-e2e.mp4" title="mock-tools-elevenlabs-e2e.mp4" />
 
 To test a fully booked day in one test case, give that Digital Human an override for `check_availability` of `{"slots": []}`.
@@ -146,6 +148,7 @@ With the resolver, every call your handler checks first gets the mock.
 
 No platform routes a Bluejay caller to a test version on its own, so phone tests always need your tool server to ask Bluejay. Use the resolver or the [SDK helper](#sdk-helper).
 
+- SIP calls carry `X-Simulation-Result-Id`. Send it as `test_result_id`.
 - Phone calls drop SIP headers. Send the Digital Human's phone number as `caller_number`, in E.164 form. Bluejay matches it to the Digital Human calling from that number right now.
 - When your agent calls the Digital Human, the Digital Human's number is the number your agent dialed.
 
@@ -202,7 +205,7 @@ The endpoints authenticate with your Bluejay API key in the `X-API-Key` header. 
 
 With MCP or Bluejay AI, ask "mock tool calls for my scheduling agent", then "make check_availability return Thursday 7:40 AM and 4:05 PM". The tools are `set_agent_mock_tools` and `set_agent_tool_mock`.
 
-### Turn mocking on or off
+<Accordion title="Turn mocking on or off">
 
 `PUT https://api.getbluejay.ai/v1/agents/{agent_id}/mock-tools`
 
@@ -238,7 +241,9 @@ For ElevenLabs agents, a 400 means the agent has no versions, so turn on version
 
 The MCP tool `set_agent_mock_tools` takes `agent_id` and `enabled`, and returns the same fields.
 
-### Set one tool
+</Accordion>
+
+<Accordion title="Set one tool">
 
 `PUT https://api.getbluejay.ai/v1/agents/{agent_id}/mock-tools/{tool_name}`
 
@@ -246,7 +251,9 @@ The body is one tool setting, such as `{"mode": "fixed", "response": {"slots": [
 
 Digital Human overrides are the `tool_responses` field, an object keyed by tool name, when you [create](/api-reference/endpoint/create-digital-humans-v2) or [update](/api-reference/endpoint/update-digital-human) a Digital Human.
 
-### Resolve a mock
+</Accordion>
+
+<Accordion title="Resolve a mock">
 
 `POST https://api.getbluejay.ai/v1/tool-mocks/resolve`
 
@@ -284,9 +291,13 @@ Send `description` and the schemas to mock a tool without registering it in Blue
 - An unknown id, an id from another organization, and an id from a workspace your key can't read all answer `mocked: false`. Bluejay never reveals whether the id exists.
 - The limit is 600 requests per minute per organization. Over it, the endpoint answers 429. Treat a 429 like any other error: return an error result when the call has a test id, otherwise run the real tool.
 
+</Accordion>
+
 ## SDK helper
 
 The helpers are in `bluejay.helpers.tool_mocks` in the `bluejay-sdk` Python package.
+
+<Accordion title="Helper names and environment variables">
 
 | Name | What it does |
 |---|---|
@@ -300,6 +311,8 @@ The helpers are in `bluejay.helpers.tool_mocks` in the `bluejay-sdk` Python pack
 | <Code>BLUEJAY&#95;API&#95;KEY</Code> | none | Required. Without it, calls with a test id get the error result and other calls run the real tool. |
 | <Code>BLUEJAY&#95;MOCK&#95;TIMEOUT&#95;SECONDS</Code> | `1.5` | How long the helper waits for Bluejay on calls identified only by caller number. Calls with a test id wait 10 seconds. |
 | <Code>BLUEJAY&#95;API&#95;URL</Code> | <Code value={"https://api.getbluejay.ai/v1"} /> | The Bluejay API base URL. |
+
+</Accordion>
 
 The helper fails closed on tests:
 

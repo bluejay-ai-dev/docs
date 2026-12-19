@@ -14,7 +14,7 @@ One credential on the **Google Agents** tab covers every Dialogflow CX and [CES]
 
 <Steps>
 <Step title="Save a Google credential">
-In Bluejay, open **Settings → Integrations** and choose the **Google Agents** tab. Use keyless access unless you only want a quick trial. If you save more than one credential, Bluejay uses the access token first, then keyless, then the key.
+In Bluejay, open **Settings → Integrations** and choose the **Google Agents** tab. Use keyless access unless you only want a quick trial. No key exists, so no key can leak. If you save more than one credential, Bluejay uses the access token first, then keyless, then the key.
 
 <Tabs>
 <Tab title="Keyless">
@@ -61,7 +61,7 @@ The keyless setup script grants the read and run roles. To push, version, or pro
 
 ### Keyless setup
 
-The script creates a service account with no keys in your project. Only your Bluejay tenant can use it. To run it, you need the **Owner** role on the project, or Workload Identity Pool Admin, Service Account Admin, and Project IAM Admin.
+The script creates a service account with no keys in your project, and only your Bluejay tenant can use it. To run it, you need the **Owner** role on the project, or Workload Identity Pool Admin, Service Account Admin, and Project IAM Admin.
 
 <Steps>
 <Step title="Write the script in Cloud Shell">
@@ -251,7 +251,7 @@ gcloud iam service-accounts remove-iam-policy-binding \
 To delete all of it, delete the service account and the pool with `gcloud iam workload-identity-pools delete bluejay --location=global`.
 
 <Accordion title="Terraform">
-Apply these files in your own repository to manage keyless access in Terraform. They create the same resources as the script.
+To manage keyless access in Terraform, apply these files in your own repository. They create the same resources as the script.
 
 <CodeGroup>
 
@@ -460,7 +460,7 @@ Turn on **Version on push** to save a new Dialogflow CX version of each flow and
 
 ## Monitor
 
-Bluejay does not receive your production Dialogflow CX conversations. After each one ends, send it to [`POST /v1/evaluate`](/api-reference/endpoint/evaluate). See [Logs](/monitor/logs#send-conversations-with-the-api). Bluejay builds no trace for these conversations. To show your own trace next to one, pass `trace_ids` as described in [Traces](/monitor/traces#use-opentelemetry-instead).
+Bluejay does not receive your production Dialogflow CX conversations. After each one ends, send it to [`POST /v1/evaluate`](/api-reference/endpoint/evaluate). See [Logs](/monitor/logs#send-conversations-with-the-api). To show your own trace next to one, pass `trace_ids` as described in [Traces](/monitor/traces#use-opentelemetry-instead).
 
 ## Troubleshooting
 
