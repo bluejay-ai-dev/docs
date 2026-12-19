@@ -11,9 +11,8 @@ Use mock tool calls so test runs never create real bookings or read live data, a
 
 Mocking is set on the agent and applies to every simulation on that agent. Live traffic is never mocked.
 
-1. Open the agent's **Simulation Settings** and turn on **Mock tool calls**. Every tool the agent has is listed.
+1. Open the agent's **Simulation Settings** and turn on **Mock tool calls**.
 2. Pick a mode for each tool. Tools start on **Generated**.
-3. Run a simulation. Each tool call gets its answer from Bluejay.
 
 <img src="/images/mock-tools-toggle.png" alt="The agent's Simulation Settings with Mock tool calls on and each tool set to Generated" />
 
@@ -48,8 +47,6 @@ Your scheduling agent has `check_availability` and `lookup_patient`. You want to
 2. Set `check_availability` to **Fixed** with `{"slots": ["Thursday 7:40 AM", "Thursday 4:05 PM"]}`. Leave `lookup_patient` on **Generated**.
 3. Create a Digital Human who asks for a Thursday appointment, with the success criterion "The agent reads back the Thursday times that check_availability returned."
 
-The agent gets the Digital Human's own details from the lookup, and Thursday at 7:40 AM and 4:05 PM from the availability check. No real calendar or patient record is read.
-
 <Video src="/videos/mock-tools-elevenlabs-e2e.mp4" title="mock-tools-elevenlabs-e2e.mp4" />
 
 To test a fully booked day in one test case, give that Digital Human an override for `check_availability` of `{"slots": []}`.
@@ -59,10 +56,14 @@ To test a fully booked day in one test case, give that Digital Human an override
 | Platform | Web or chat simulations | Phone or SIP simulations |
 |---|---|---|
 | ElevenLabs | Native | Your tool server asks Bluejay |
-| Google CES, Dialogflow CX | Native for tools Bluejay runs | Not supported natively |
-| Retell, Vapi | Your tool server asks Bluejay | Your tool server asks Bluejay |
+| Google CES | Native for tools Bluejay runs | Not supported natively |
+| Dialogflow CX | Native for tools Bluejay runs | Not supported natively |
+| Retell | Your tool server asks Bluejay | Your tool server asks Bluejay |
+| Vapi | Your tool server asks Bluejay | Your tool server asks Bluejay |
 | Bland | Not supported natively | Your tool server asks Bluejay |
-| LiveKit, Pipecat, your own code | Bluejay SDK helper | Bluejay SDK helper |
+| LiveKit | Bluejay SDK helper | Bluejay SDK helper |
+| Pipecat | Bluejay SDK helper | Bluejay SDK helper |
+| Your own code | Bluejay SDK helper | Bluejay SDK helper |
 
 "Native" means you only turn on **Mock tool calls**. "Your tool server asks Bluejay" means your tool handler calls the [resolver](#retell-vapi-and-other-platforms) before it runs the real tool.
 
@@ -145,7 +146,6 @@ With the resolver, every call your handler checks first gets the mock.
 
 No platform routes a Bluejay caller to a test version on its own, so phone tests always need your tool server to ask Bluejay. Use the resolver or the [SDK helper](#sdk-helper).
 
-- SIP calls carry `X-Simulation-Result-Id`. Send it as `test_result_id`.
 - Phone calls drop SIP headers. Send the Digital Human's phone number as `caller_number`, in E.164 form. Bluejay matches it to the Digital Human calling from that number right now.
 - When your agent calls the Digital Human, the Digital Human's number is the number your agent dialed.
 
@@ -314,7 +314,8 @@ The helper fails closed on tests:
 |---|---|---|
 | ElevenLabs web or chat, native | Mocked result | Real tool runs |
 | ElevenLabs phone or SIP, resolver | Mocked result | Real tool runs |
-| Google CES, Dialogflow CX | Mocked result | Error result |
+| Google CES | Mocked result | Error result |
+| Dialogflow CX | Mocked result | Error result |
 | Resolver or SDK helper | Mocked result | Real tool runs |
 
 ## Related
