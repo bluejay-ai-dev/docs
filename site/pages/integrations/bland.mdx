@@ -111,8 +111,6 @@ For calls that you place through the Bland API, set `webhook` on the send-call r
 </Step>
 </Steps>
 
-The webhook carries no trace, so these calls have none in Bluejay.
-
 Bluejay files each call under the agent synced from the call's pathway. If no agent has that pathway yet, Bluejay creates one on the first call. When a call warm-transfers to another pathway, Bluejay joins both legs into one conversation and records the handoff latency in its metadata. The metadata tags of the call also go into conversation `metadata`, so custom metrics can use them as [dynamic variables](/monitor/metrics/llm-as-a-judge#dynamic-variables).
 
 The pathway's own record of the call also goes into `metadata`, for live calls and for phone tests that Bland places:
@@ -121,6 +119,8 @@ The pathway's own record of the call also goes into `metadata`, for live calls a
 - `pathway_logs`: Bland's step-by-step log of the call, as Bland returns it. On a call that a person answered, Bluejay stores Bland's newer event log instead, and each entry has an `event_type`.
 
 A dynamic variable puts the whole list into the prompt as text. To check that a call reached a tag, write a prompt such as "Do these pathway tags include Confirm_Identity: `{{pathway_tags}}`?".
+
+Bland's webhook does not include a trace, but `pathway_logs` shows the steps the call took.
 
 For an [uptime monitor](/monitor/uptime/overview) on an Outbound agent whose pathway has no Bland web agent, Bluejay tells Bland to place each check call. You do not need an outbound trigger webhook.
 
