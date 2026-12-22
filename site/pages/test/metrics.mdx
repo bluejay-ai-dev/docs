@@ -27,9 +27,6 @@ If you are setting up custom metrics for production calls, see [Metrics](/monito
   <Step title="Choose where it runs">
     Select the agents to grade. **Runs on** decides whether the metric grades simulations, production conversations, or both. To grade only some conversations, [add metric conditions](#add-metric-conditions). Then click **Create**.
   </Step>
-  <Step title="Run it in simulations">
-    New simulations run all of their agent's metrics. For an existing simulation, turn the metric on in the simulation's **Custom Metrics** tab.
-  </Step>
 </Steps>
   </Tab>
   <Tab title="Automatic">
@@ -49,9 +46,6 @@ If you are setting up custom metrics for production calls, see [Metrics](/monito
   <Step title="Review and save">
     Click **Generate**, review the drafts, and save the ones you want.
   </Step>
-  <Step title="Run it in simulations">
-    New simulations run all of their agent's metrics. For an existing simulation, turn the metric on in the simulation's **Custom Metrics** tab.
-  </Step>
 </Steps>
   </Tab>
   <Tab title="Library">
@@ -66,9 +60,6 @@ The metrics library holds metrics tuned for your best use case.
   </Step>
   <Step title="Add a metric">
     Click a metric to read its prompt and settings, then click **Add**. Bluejay adds it to all of your agents.
-  </Step>
-  <Step title="Run it in simulations">
-    New simulations run all of their agent's metrics. For an existing simulation, turn the metric on in the simulation's **Custom Metrics** tab.
   </Step>
 </Steps>
   </Tab>
@@ -95,9 +86,6 @@ The metrics library holds metrics tuned for your best use case.
         }
       }'
     ```
-  </Step>
-  <Step title="Run it in simulations">
-    New simulations run all of their agent's metrics. For an existing simulation, turn the metric on in the simulation's **Custom Metrics** tab.
   </Step>
 </Steps>
   </Tab>
@@ -129,12 +117,11 @@ The metrics library holds metrics tuned for your best use case.
   <Step title="Push the file">
     [Push](/bluejay-as-code/overview#push-the-payload) the file, and check that `valid` is `true` in the response.
   </Step>
-  <Step title="Run it in simulations">
-    New simulations run all of their agent's metrics. For an existing simulation, turn the metric on in the simulation's **Custom Metrics** tab.
-  </Step>
 </Steps>
   </Tab>
 </Tabs>
+
+New simulations run all of their agent's metrics. For an existing simulation, turn the metric on in the simulation's **Custom Metrics** tab.
 
 ## Metric types
 
@@ -149,21 +136,7 @@ The metrics library holds metrics tuned for your best use case.
 
 ## Add metric conditions
 
-Use a conditional metric when a rule applies only to some conversations. On other conversations, the metric does not run and has no result.
-
-Common use cases include:
-
-- Check the refund policy wording only when the agent called the refund tool.
-- Check that the agent stated the copay only when the conversation reached the billing step of the workflow.
-- Check how the agent handled the escalation only when a Customer Asked for a Human metric returned Yes.
-
-A condition can check that:
-
-- The conversation reached a node of the agent [workflow](/test/simulations/reference#workflow). You pick the node from the workflow, so the metric must grade one agent. In YAML, find node IDs with [Get Workflow Summary](/api-reference/endpoint/get-workflow-summary).
-- The agent called a given tool.
-- Another metric has a given result, for example Fail.
-
-A condition can read only metrics that always run. In YAML, see the [conditional metric example](/bluejay-as-code/cookbook#conditional-metrics).
+Use a conditional metric when a rule applies only to some conversations, for example to check the refund policy wording only when the agent called the refund tool. Conditions work the same way in simulations and production, so see [Add metric conditions](/monitor/metrics#add-metric-conditions) for what you can check.
 
 ## Tool calls, events, and metadata
 
@@ -210,28 +183,7 @@ You can send:
   </Step>
 </Steps>
 
-### Tool call fields
-
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `name` | string | Yes | The tool name. |
-| <Code>start&#95;offset&#95;ms</Code> | integer | Yes | Milliseconds from the start of the conversation. |
-| `description` | string | No | What the tool does. |
-| `parameters` | object | No | The input to the tool. |
-| `output` | any | No | The value the tool returned. |
-
-### Event fields
-
-An event marks a moment in the conversation, for example an escalation or a hold.
-
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `title` | string | Yes | The event name. |
-| <Code>start&#95;offset&#95;ms</Code> | integer | Yes | Milliseconds from the start of the conversation. |
-| <Code>end&#95;offset&#95;ms</Code> | integer | No | When the event ended. |
-| `description` | string | No | Details of the event. |
-| `tags` | string[] | No | Tags for the event. |
-| `metadata` | object | No | Extra data for the event. |
+Simulations take the same [tool call fields](/monitor/metrics#tool-call-fields) and [event fields](/monitor/metrics#event-fields) as production conversations.
 
 ## Related
 

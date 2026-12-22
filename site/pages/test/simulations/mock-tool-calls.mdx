@@ -11,9 +11,8 @@ Use mock tool calls so test runs never create real bookings or read live data, a
 
 Mocking is set on the agent and applies to every simulation on that agent. Live traffic is never mocked.
 
-1. Open the agent's **Simulation Settings** and turn on **Mock tool calls**. Every tool the agent has is listed.
+1. Open the agent's **Simulation Settings** and turn on **Mock tool calls**.
 2. Pick a mode for each tool. Tools start on **Generated**.
-3. Run a simulation. Each tool call gets its answer from Bluejay.
 
 <img src="/images/mock-tools-toggle.png" alt="The agent's Simulation Settings with Mock tool calls on and each tool set to Generated" />
 
@@ -59,10 +58,14 @@ To test a fully booked day in one test case, give that Digital Human an override
 | Platform | Web or chat simulations | Phone or SIP simulations |
 |---|---|---|
 | ElevenLabs | Native | Your tool server asks Bluejay |
-| Google CES, Dialogflow CX | Native for tools Bluejay runs | Not supported natively |
-| Retell, Vapi | Your tool server asks Bluejay | Your tool server asks Bluejay |
+| Google CES | Native for tools Bluejay runs | Not supported natively |
+| Dialogflow CX | Native for tools Bluejay runs | Not supported natively |
+| Retell | Your tool server asks Bluejay | Your tool server asks Bluejay |
+| Vapi | Your tool server asks Bluejay | Your tool server asks Bluejay |
 | Bland | Not supported natively | Your tool server asks Bluejay |
-| LiveKit, Pipecat, your own code | Bluejay SDK helper | Bluejay SDK helper |
+| LiveKit | Bluejay SDK helper | Bluejay SDK helper |
+| Pipecat | Bluejay SDK helper | Bluejay SDK helper |
+| Your own code | Bluejay SDK helper | Bluejay SDK helper |
 
 "Native" means you only turn on **Mock tool calls**. "Your tool server asks Bluejay" means your tool handler calls the [resolver](#retell-vapi-and-other-platforms) before it runs the real tool.
 
@@ -202,7 +205,7 @@ The endpoints authenticate with your Bluejay API key in the `X-API-Key` header. 
 
 With MCP or Bluejay AI, ask "mock tool calls for my scheduling agent", then "make check_availability return Thursday 7:40 AM and 4:05 PM". The tools are `set_agent_mock_tools` and `set_agent_tool_mock`.
 
-### Turn mocking on or off
+<Accordion title="Turn mocking on or off">
 
 `PUT https://api.getbluejay.ai/v1/agents/{agent_id}/mock-tools`
 
@@ -238,7 +241,9 @@ For ElevenLabs agents, a 400 means the agent has no versions, so turn on version
 
 The MCP tool `set_agent_mock_tools` takes `agent_id` and `enabled`, and returns the same fields.
 
-### Set one tool
+</Accordion>
+
+<Accordion title="Set one tool">
 
 `PUT https://api.getbluejay.ai/v1/agents/{agent_id}/mock-tools/{tool_name}`
 
@@ -246,7 +251,9 @@ The body is one tool setting, such as `{"mode": "fixed", "response": {"slots": [
 
 Digital Human overrides are the `tool_responses` field, an object keyed by tool name, when you [create](/api-reference/endpoint/create-digital-humans-v2) or [update](/api-reference/endpoint/update-digital-human) a Digital Human.
 
-### Resolve a mock
+</Accordion>
+
+<Accordion title="Resolve a mock">
 
 `POST https://api.getbluejay.ai/v1/tool-mocks/resolve`
 
@@ -284,9 +291,13 @@ Send `description` and the schemas to mock a tool without registering it in Blue
 - An unknown id, an id from another organization, and an id from a workspace your key can't read all answer `mocked: false`. Bluejay never reveals whether the id exists.
 - The limit is 600 requests per minute per organization. Over it, the endpoint answers 429. Treat a 429 like any other error: return an error result when the call has a test id, otherwise run the real tool.
 
+</Accordion>
+
 ## SDK helper
 
 The helpers are in `bluejay.helpers.tool_mocks` in the `bluejay-sdk` Python package.
+
+<Accordion title="Helper names and environment variables">
 
 | Name | What it does |
 |---|---|
@@ -301,6 +312,8 @@ The helpers are in `bluejay.helpers.tool_mocks` in the `bluejay-sdk` Python pack
 | <Code>BLUEJAY&#95;MOCK&#95;TIMEOUT&#95;SECONDS</Code> | `1.5` | How long the helper waits for Bluejay on calls identified only by caller number. Calls with a test id wait 10 seconds. |
 | <Code>BLUEJAY&#95;API&#95;URL</Code> | <Code value={"https://api.getbluejay.ai/v1"} /> | The Bluejay API base URL. |
 
+</Accordion>
+
 The helper fails closed on tests:
 
 - A call with no test id and no caller number never contacts Bluejay.
@@ -314,7 +327,8 @@ The helper fails closed on tests:
 |---|---|---|
 | ElevenLabs web or chat, native | Mocked result | Real tool runs |
 | ElevenLabs phone or SIP, resolver | Mocked result | Real tool runs |
-| Google CES, Dialogflow CX | Mocked result | Error result |
+| Google CES | Mocked result | Error result |
+| Dialogflow CX | Mocked result | Error result |
 | Resolver or SDK helper | Mocked result | Real tool runs |
 
 ## Related
