@@ -1,0 +1,72 @@
+---
+title: "Microsoft Copilot Studio"
+description: "Test your Copilot Studio agent."
+icon: microsoft
+sidebarTitle: "Copilot Studio"
+---
+
+import { Code } from "/snippets/code.jsx";
+
+Connect a Copilot Studio agent to run chat simulations on it over Direct Line, and import its topics onto the workflow canvas to get one test per path.
+
+## Connect
+
+<Steps>
+<Step title="Publish the agent">
+Bluejay talks to the published version of the agent. Publish it in Copilot Studio after every change you want to test.
+</Step>
+<Step title="Copy a Direct Line secret or token endpoint">
+Use one of these.
+
+- **Direct Line secret**: in Copilot Studio, open **Settings → Security → Web channel security** and copy a secret. Bluejay stores it encrypted and never shows it again.
+- **Token endpoint**: for an agent with no authentication, open **Channels → Mobile app** and copy the token endpoint URL. It must start with `https`.
+</Step>
+<Step title="Create the agent">
+Create a text agent with the **Copilot Studio** connection type and paste the secret or the token endpoint. Leave the secret empty later to keep the saved one.
+</Step>
+</Steps>
+
+## Test
+
+[Run a simulation](/test/simulations/create) on the agent as you would for any chat agent. Each conversation opens a new Direct Line conversation.
+
+## Import topics
+
+<Steps>
+<Step title="Register an app in Microsoft Entra ID">
+In the Azure portal, open **Microsoft Entra ID → App registrations** and register a new app. Under **Certificates & secrets**, create a client secret and copy its value.
+</Step>
+<Step title="Add the app to the environment">
+In the Power Platform admin center, open the agent's environment and add the app as an application user. Give it a security role that can read the `bot` and `botcomponent` tables, for example a custom read-only role or **Bot Author**.
+</Step>
+<Step title="Save the app in Bluejay">
+Open **Settings → Integrations → Microsoft Copilot Studio**. Enter the tenant ID, client ID and client secret. Every Copilot Studio agent in your organization uses this app.
+</Step>
+<Step title="Point the agent at its environment">
+In the agent's **Connection Settings**, set the two fields that topic import needs.
+
+- **Environment URL**: the Dataverse URL of the environment, for example <Code>{"https://orgabc123.crm.dynamics.com"}</Code>.
+- **Schema name**: from **Settings → Advanced → Metadata** in Copilot Studio, for example <Code>{"cr6f2_myAgent"}</Code>.
+</Step>
+<Step title="Sync">
+Click **Sync** on the agent's **Workflow** tab. Sync again after you change topics in Copilot Studio.
+</Step>
+</Steps>
+
+With topics synced, choose **Generate From Workflow** when you [create a simulation](/test/simulations/create) to get one Digital Human down each path.
+
+## Voice
+
+A Copilot Studio agent on a phone number, through Dynamics 365 Contact Center or Azure Communication Services, needs no extra setup. Connect it as a [phone number](/integrations/phone-number) agent and Bluejay tests it by dialing that number.
+
+## Limitations
+
+- Topics are read-only in Bluejay. Edit them in Copilot Studio and sync again.
+- Adaptive cards are reduced to their text.
+- A transfer to a human agent ends the simulated conversation.
+
+## Related
+
+- [Agents API](/api-reference/endpoint/add-agent)
+- [Sync Agent Workflow](/api-reference/endpoint/sync-agent-workflow)
+- [Create a Simulation](/test/simulations/create)
