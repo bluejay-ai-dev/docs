@@ -54,6 +54,9 @@ For the base URL and authentication, see the [API introduction](/api-reference/i
 | <Method>POST</Method> | [`/v1/create-digital-human`](/api-reference/endpoint/create-digital-human) | Deprecated. Creates one Digital Human. |
 | <Method>POST</Method> | [`/v1/create-digital-humans`](/api-reference/endpoint/create-digital-humans) | Deprecated. Creates many Digital Humans in one request. |
 | <Method>GET</Method> | [`/v1/digital-human/{digital_human_id}`](/api-reference/endpoint/get-digital-human) | Deprecated. Returns one Digital Human by `digital_human_id`. |
+| <Method>GET</Method> | [`/v1/digital-human/{digital_human_id}/versions`](/api-reference/endpoint/list-digital-human-versions) | List the saved versions of a digital human, newest first. |
+| <Method>GET</Method> | [`/v1/digital-human/{digital_human_id}/versions/{version_id}`](/api-reference/endpoint/get-digital-human-version) | Get one saved version of a digital human, with its full content. |
+| <Method>POST</Method> | [`/v1/digital-human/{digital_human_id}/versions/{version_id}/restore`](/api-reference/endpoint/restore-digital-human-version) | Put a saved version's intent, success criteria, traits, scripted responses and expected tool calls back. |
 | <Method>GET</Method> | [`/v1/digital-humans`](/api-reference/endpoint/get-all-digital-humans) | Deprecated. Returns the Digital Humans in your organization, newest first. |
 | <Method>GET</Method> | [`/v1/digital-humans-by-simulation/{simulation_id}`](/api-reference/endpoint/get-digital-humans-by-simulation) | Deprecated. Returns the Digital Humans linked to a simulation. |
 
@@ -171,9 +174,16 @@ For the base URL and authentication, see the [API introduction](/api-reference/i
 | <Method>DELETE</Method> | [`/v1/uptime/monitors/{monitor_id}`](/api-reference/endpoint/delete-uptime-monitor) | Deletes an uptime monitor and stops its scheduled checks. |
 | <Method>GET</Method> | [`/v1/uptime/monitors/{monitor_id}/series`](/api-reference/endpoint/get-uptime-monitor-series) | Returns outcome counts, uptime percentage, and p50, p90, p95, and p99 latency per time bucket. |
 | <Method>POST</Method> | [`/v1/uptime/monitors/{monitor_id}/incidents/resolve`](/api-reference/endpoint/resolve-uptime-incidents) | Resolves every unresolved DOWN check of a monitor. |
+| <Method>GET</Method> | [`/v1/uptime/monitors/{monitor_id}/incidents`](/api-reference/endpoint/list-uptime-incidents) | A monitor's incidents, newest first. |
+| <Method>POST</Method> | [`/v1/uptime/monitors/{monitor_id}/incidents/{incident_id}/acknowledge`](/api-reference/endpoint/acknowledge-uptime-incident) | Stop reminders for an open incident; it stays open until it recovers or is resolved. |
+| <Method>POST</Method> | [`/v1/uptime/monitors/{monitor_id}/incidents/{incident_id}/resolve`](/api-reference/endpoint/resolve-uptime-incident) | Close an open incident by hand; the monitor's next DOWN opens a new one. |
 | <Method>POST</Method> | [`/v1/uptime/monitors/{monitor_id}/checks/{check_id}/resolve`](/api-reference/endpoint/resolve-uptime-check) | Resolves one DOWN check. |
 | <Method>POST</Method> | [`/v1/uptime/monitors/{monitor_id}/checks/{check_id}/unresolve`](/api-reference/endpoint/unresolve-uptime-check) | Opens a resolved DOWN check again. |
 | <Method>GET</Method> | [`/v1/uptime/monitors/{monitor_id}/checks/{check_id}/transcript`](/api-reference/endpoint/get-uptime-check-transcript) | Returns the transcript of one check. |
+| <Method>POST</Method> | [`/v1/uptime/monitors/number-check`](/api-reference/endpoint/check-uptime-monitor-number) | Dry run of a monitor's number reservation, writing nothing: `conflict` is the body a create or update would 409 with. |
+| <Method>GET</Method> | [`/v1/uptime/digital-humans/unavailable`](/api-reference/endpoint/list-digital-humans-held-by-monitors) | The digital humans a simulation (or, with agent_id, a monitor on that agent) can't pick and why. |
+| <Method>GET</Method> | [`/v1/uptime/enabled`](/api-reference/endpoint/get-uptime-enabled) | Get Uptime Enabled. |
+| <Method>GET</Method> | [`/v1/uptime/metrics`](/api-reference/endpoint/list-uptime-metrics) | Every metric a monitor can grade: the gradable built-ins and the caller's custom metrics, each with whether it can run 3 times. |
 
 ### Issues
 
@@ -182,10 +192,10 @@ For the base URL and authentication, see the [API introduction](/api-reference/i
 | <Method>GET</Method> | [`/v1/observability/issues`](/api-reference/endpoint/list-issues) | An issue is a problem that Bluejay finds across your calls. |
 | <Method>GET</Method> | [`/v1/observability/issues/{issue_id}`](/api-reference/endpoint/get-issue) | Returns one issue. |
 | <Method>PUT</Method> | [`/v1/observability/issues/{issue_id}`](/api-reference/endpoint/update-issue) | Updates an issue. |
-| <Method>POST</Method> | [`/v1/observability/issues/{issue_id}/confirm`](/api-reference/endpoint/confirm-issue) | Confirms an issue is real. |
+| <Method>POST</Method> | [`/v1/observability/issues/{issue_id}/confirm`](/api-reference/endpoint/confirm-issue) | Records that an issue is real: the agent did fail this way. |
 | <Method>POST</Method> | [`/v1/observability/issues/{issue_id}/dismiss`](/api-reference/endpoint/dismiss-issue) | Deletes an issue that is not real. |
-| <Method>POST</Method> | [`/v1/observability/issues/{issue_id}/prompt-conflicts`](/api-reference/endpoint/find-issue-prompt-conflicts) | Finds the prompt line an explanation contradicts. |
-| <Method>POST</Method> | [`/v1/observability/issues/{issue_id}/conversations/{conversation_id}/dismiss`](/api-reference/endpoint/remove-issue-conversation) | Takes one call off an issue that is real on other calls. |
+| <Method>POST</Method> | [`/v1/observability/issues/{issue_id}/prompt-conflicts`](/api-reference/endpoint/find-issue-prompt-conflicts) | Checks an `expected_behavior` explanation against the newest prompt of the issue's agent, before you dismiss the issue. |
+| <Method>POST</Method> | [`/v1/observability/issues/{issue_id}/conversations/{conversation_id}/dismiss`](/api-reference/endpoint/remove-issue-conversation) | Takes one call off an issue. |
 
 ### Alerts
 
@@ -228,6 +238,54 @@ For the base URL and authentication, see the [API introduction](/api-reference/i
 | Method | Path | Description |
 |---|---|---|
 | `WEBHOOK` | [`Your URL`](/api-reference/webhook/events-webhook) | To receive events at your own server, register a webhook URL in the dashboard and subscribe it to the events you want. |
+
+## Benchmarks
+
+### Datasets
+
+| Method | Path | Description |
+|---|---|---|
+| <Method>GET</Method> | [`/v1/datasets`](/api-reference/endpoint/list-datasets) | List Datasets. |
+| <Method>POST</Method> | [`/v1/datasets`](/api-reference/endpoint/create-dataset) | Create Dataset. |
+| <Method>GET</Method> | [`/v1/datasets/{dataset_id}`](/api-reference/endpoint/get-dataset) | Get Dataset. |
+| <Method>PUT</Method> | [`/v1/datasets/{dataset_id}`](/api-reference/endpoint/update-dataset) | Replace name, description and vocabulary. |
+| <Method>DELETE</Method> | [`/v1/datasets/{dataset_id}`](/api-reference/endpoint/delete-dataset) | Soft-delete the dataset and cancel its runs' queued and running items. |
+| <Method>POST</Method> | [`/v1/datasets/{dataset_id}/build`](/api-reference/endpoint/build-dataset) | Queue each active item's newest render that is pending or failed for the speech worker; only the given items when item_ids is set. |
+| <Method>GET</Method> | [`/v1/datasets/{dataset_id}/items`](/api-reference/endpoint/list-items) | List Items. |
+| <Method>POST</Method> | [`/v1/datasets/{dataset_id}/items`](/api-reference/endpoint/create-items) | Add items. |
+| <Method>PUT</Method> | [`/v1/datasets/{dataset_id}/items/{item_id}`](/api-reference/endpoint/update-item) | Replace an item's title and content. |
+| <Method>DELETE</Method> | [`/v1/datasets/{dataset_id}/items/{item_id}`](/api-reference/endpoint/delete-item) | Delete the item: it leaves the dataset's status, builds and runs; past run reports keep it. |
+| <Method>POST</Method> | [`/v1/datasets/{dataset_id}/items/{item_id}/duplicate`](/api-reference/endpoint/duplicate-item) | Copy an item, e.g. |
+| <Method>GET</Method> | [`/v1/datasets/{dataset_id}/items/{item_id}/audio`](/api-reference/endpoint/get-item-audio) | A short-lived link to the item's newest ready audio. |
+| <Method>PUT</Method> | [`/v1/datasets/{dataset_id}/items/{item_id}/audio`](/api-reference/endpoint/upload-item-audio) | Use an uploaded recording for the item, played as is; its script becomes the reference transcript. |
+| <Method>POST</Method> | [`/v1/datasets/{dataset_id}/generate`](/api-reference/endpoint/generate-items) | Queue writing draft items from a brief. |
+| <Method>GET</Method> | [`/v1/datasets/{dataset_id}/generations`](/api-reference/endpoint/list-generations) | The dataset's generations, latest first. |
+| <Method>GET</Method> | [`/v1/datasets/{dataset_id}/generations/{generation_id}`](/api-reference/endpoint/get-generation) | Get Generation. |
+| <Method>GET</Method> | [`/v1/datasets/samples`](/api-reference/endpoint/list-samples) | Sample datasets of real recordings, ready to run once added. |
+| <Method>POST</Method> | [`/v1/datasets/samples/{sample_id}`](/api-reference/endpoint/add-sample) | Add a sample dataset to your workspace. |
+
+### Model configs
+
+| Method | Path | Description |
+|---|---|---|
+| <Method>GET</Method> | [`/v1/model-configs`](/api-reference/endpoint/list-model-configs) | List Model Configs. |
+| <Method>POST</Method> | [`/v1/model-configs`](/api-reference/endpoint/create-model-config) | Create Model Config. |
+| <Method>GET</Method> | [`/v1/model-configs/{config_id}`](/api-reference/endpoint/get-model-config) | Get Model Config. |
+| <Method>PUT</Method> | [`/v1/model-configs/{config_id}`](/api-reference/endpoint/update-model-config) | Replace the config. |
+| <Method>DELETE</Method> | [`/v1/model-configs/{config_id}`](/api-reference/endpoint/delete-model-config) | Soft delete. |
+
+### Runs
+
+| Method | Path | Description |
+|---|---|---|
+| <Method>GET</Method> | [`/v1/datasets/{dataset_id}/runs`](/api-reference/endpoint/list-runs) | List Runs. |
+| <Method>POST</Method> | [`/v1/datasets/{dataset_id}/runs`](/api-reference/endpoint/create-run) | Run every active item's audio against a model config. |
+| <Method>GET</Method> | [`/v1/datasets/{dataset_id}/runs/{run_id}`](/api-reference/endpoint/get-run) | The run's status, counts by status, and scores pooled over its scored items. |
+| <Method>DELETE</Method> | [`/v1/datasets/{dataset_id}/runs/{run_id}`](/api-reference/endpoint/delete-run) | Delete a finished run and its item results for good; a run with items still queued or running is refused. |
+| <Method>POST</Method> | [`/v1/datasets/{dataset_id}/runs/{run_id}/cancel`](/api-reference/endpoint/cancel-run) | Fail the run's queued items as cancelled; items already running finish. |
+| <Method>GET</Method> | [`/v1/datasets/{dataset_id}/runs/{run_id}/items`](/api-reference/endpoint/list-run-items) | List Run Items. |
+| <Method>POST</Method> | [`/v1/datasets/{dataset_id}/runs/{run_id}/items/{run_item_id}/diff`](/api-reference/endpoint/run-item-diff) | The run item's word diff against its reference. |
+| <Method>POST</Method> | [`/v1/datasets/run-items/{run_item_id}/transcript`](/api-reference/endpoint/post-run-item-transcript) | Save the transcriber's transcript for a custom HTTP or CHIRP run item while it is running; each POST replaces the last. |
 
 ## Improve
 
@@ -288,6 +346,7 @@ For the base URL and authentication, see the [API introduction](/api-reference/i
 | <Method>DELETE</Method> | [`/v1/agents/{agent_id}/versions/{version}`](/api-reference/endpoint/delete-prompt-version) | Deletes one agent version. |
 | <Method>DELETE</Method> | [`/v1/agents/{agent_id}/versions`](/api-reference/endpoint/delete-prompt-version-by-label) | Deletes the version that has the `label` you send. |
 | <Method>DELETE</Method> | [`/v1/agents/{agent_id}/versions/{prompt_id}`](/api-reference/endpoint/delete-prompt-by-id) | Deletes one agent version by UUID. |
+| <Method>POST</Method> | [`/v1/agents/{agent_id}/versions/{prompt_id}/extract-rules`](/api-reference/endpoint/extract-agent-version-rules) | Extract and lock this version's prompt rules when they are missing or stale; returns the version. |
 | <Method>GET</Method> | [`/v1/agents/{agent_id}/versions/{version}/labels`](/api-reference/endpoint/list-prompt-version-labels) | Returns the labels on one agent version. |
 | <Method>POST</Method> | [`/v1/agents/{agent_id}/versions/{version}/labels`](/api-reference/endpoint/add-prompt-version-labels) | Adds labels to one agent version. |
 | <Method>DELETE</Method> | [`/v1/agents/{agent_id}/versions/{version}/labels`](/api-reference/endpoint/remove-prompt-version-labels) | Removes labels from one agent version. |
@@ -330,3 +389,8 @@ For the base URL and authentication, see the [API introduction](/api-reference/i
 | <Method>GET</Method> | [`/v1/integrations/amelia/agents`](/api-reference/endpoint/list-amelia-agents) | Returns the AI agent names in one Amelia domain. |
 | <Method>GET</Method> | [`/v1/integrations/amelia/flows`](/api-reference/endpoint/list-amelia-flows) | Returns the flow names in one Amelia domain. |
 | <Method>GET</Method> | [`/v1/integrations/bland/agents/{agent_id}/versions`](/api-reference/endpoint/list-bland-agent-versions) | A Bland v2 agent's versions and which one each environment serves. |
+| <Method>GET</Method> | [`/v1/integrations/agora/agents`](/api-reference/endpoint/list-agora-project-agents) | The agents in the connected Agora project, for Add Agent > Agora. |
+| <Method>POST</Method> | [`/v1/integrations/agora/rtc-session`](/api-reference/endpoint/start-agora-rtc-session) | Start the Agora agent in a fresh channel for one simulated call, with a join token for the LiveKit bridge. |
+| <Method>POST</Method> | [`/v1/integrations/agora/rtc-session/{agent_session_id}/stop`](/api-reference/endpoint/stop-agora-rtc-session) | Stop Agora Rtc Session. |
+| <Method>POST</Method> | [`/v1/integrations/agora/sync`](/api-reference/endpoint/sync-agora-project-agents) | Runs inline: an Agora project has few agents, and Add Agent waits for its new agent's prompt and tools. |
+| <Method>POST</Method> | [`/v1/integrations/agora/webhook/{app_id}`](/api-reference/endpoint/receive-agora-webhook) | Agora's ConvoAI webhook (Agent Studio) and Cloud Recording webhook (Console) both post here. |
