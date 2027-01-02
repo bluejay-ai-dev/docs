@@ -1,0 +1,68 @@
+---
+title: "POST /v1/signing-keys/rotate"
+description: "Rotate Signing Keys"
+api: "POST https://api.getbluejay.ai/v1/signing-keys/rotate"
+playground: "none"
+---
+
+Create new signing keys and choose how long the old ones keep signing.
+
+{/* GENERATED: from the OpenAPI spec by scripts/generate_api_pages.py. Do not edit by hand. */}
+
+## Headers
+
+<FieldTable rows={[{"name": "X-API-Key", "type": "string", "required": true, "description": "API key required to authenticate requests."}]} />
+
+## Request body
+
+<FieldTable rows={[{"name": "webhook_id", "type": "string (uuid) or null", "required": false, "description": "ID of the webhook. Needs an organization admin."}, {"name": "agent_id", "type": "integer or null", "required": false, "description": "ID of the agent"}, {"name": "external_agent_id", "type": "string or null", "required": false, "description": "External ID of the agent"}, {"name": "all_agents", "type": "boolean", "required": false, "description": "Every agent with a signing key that the caller can reach", "default": false}, {"name": "workspace_id", "type": "string (uuid) or null", "required": false, "description": "With all_agents, the workspace whose agents to take. Defaults to the caller's current one."}, {"name": "expire_old_key_in_hours", "type": "integer", "required": false, "description": "How long Bluejay keeps signing with the old key: 0 (switch now), 1, 24, 72 or 168 hours. Accept both keys on your server during this time.", "default": 24, "values": ["0", "1", "24", "72", "168"]}]} />
+
+## Response
+
+<FieldTable rows={[{"name": "keys", "type": "object[]", "required": true, "description": "", "children": [{"name": "webhook_id", "type": "string (uuid) or null", "required": false, "description": ""}, {"name": "agent_id", "type": "integer or null", "required": false, "description": ""}, {"name": "external_agent_id", "type": "string or null", "required": false, "description": ""}, {"name": "name", "type": "string or null", "required": false, "description": "Agent name or webhook URL"}, {"name": "signing_key", "type": "string", "required": true, "description": "The new signing key"}]}, {"name": "old_key_expires_at", "type": "string (date-time) or null", "required": false, "description": "When Bluejay stops signing with the old key. Null when it already has."}, {"name": "skipped_agent_ids", "type": "integer[]", "required": false, "description": "With all_agents, agents left alone because they are already being rotated"}]} />
+
+## Status codes
+
+| Status | Meaning |
+|---|---|
+| `200` | Successful Response |
+| `422` | Validation Error |
+
+## Example request
+
+```bash
+curl --request POST \
+  --url https://api.getbluejay.ai/v1/signing-keys/rotate \
+  --header 'X-API-Key: <api-key>' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "webhook_id": "ceff97a8-bec9-53b1-994c-b5ceba8237fe",
+    "agent_id": 123,
+    "external_agent_id": "<string>",
+    "all_agents": false,
+    "workspace_id": "e9c941c9-6715-56d5-bc47-565f11df0b55",
+    "expire_old_key_in_hours": 0
+  }'
+```
+
+## Example response
+
+```json 200
+{
+  "keys": [
+    {
+      "webhook_id": "ceff97a8-bec9-53b1-994c-b5ceba8237fe",
+      "agent_id": 123,
+      "external_agent_id": "<string>",
+      "name": "<string>",
+      "signing_key": "<string>"
+    }
+  ],
+  "old_key_expires_at": "2026-01-01T00:00:00Z",
+  "skipped_agent_ids": [
+    123
+  ]
+}
+```
+
+{/* END GENERATED */}

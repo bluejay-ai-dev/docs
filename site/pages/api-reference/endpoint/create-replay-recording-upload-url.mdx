@@ -1,0 +1,53 @@
+---
+title: "POST /v1/replay-recordings/upload-url"
+description: "Create Replay Recording Upload Url"
+api: "POST https://api.getbluejay.ai/v1/replay-recordings/upload-url"
+playground: "none"
+---
+
+Mint an upload URL for a call recording to replay. Uploads older than REPLAY_UPLOAD_TTL_S are swept as new ones are minted.
+
+{/* GENERATED: from the OpenAPI spec by scripts/generate_api_pages.py. Do not edit by hand. */}
+
+## Headers
+
+<FieldTable rows={[{"name": "X-API-Key", "type": "string", "required": true, "description": "API key required to authenticate requests."}]} />
+
+## Request body
+
+<FieldTable rows={[{"name": "filename", "type": "string", "required": true, "description": "Name of the call recording you are about to upload. Accepted: mp3, wav, m4a, mp4, ogg, webm, flac."}]} />
+
+## Response
+
+<FieldTable rows={[{"name": "upload_url", "type": "string", "required": true, "description": "HTTP PUT the raw audio bytes here with the content_type below."}, {"name": "content_type", "type": "string", "required": true, "description": "The Content-Type header the PUT must send."}, {"name": "storage_path", "type": "string", "required": true, "description": "Pass as recording_path in replay_transcript on POST /v1/generate-digital-humans."}]} />
+
+## Status codes
+
+| Status | Meaning |
+|---|---|
+| `200` | Successful Response |
+| `422` | Validation Error |
+
+## Example request
+
+```bash
+curl --request POST \
+  --url https://api.getbluejay.ai/v1/replay-recordings/upload-url \
+  --header 'X-API-Key: <api-key>' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "filename": "<string>"
+  }'
+```
+
+## Example response
+
+```json 200
+{
+  "upload_url": "<string>",
+  "content_type": "<string>",
+  "storage_path": "<string>"
+}
+```
+
+{/* END GENERATED */}

@@ -1,0 +1,62 @@
+---
+title: "POST /v1/trace-imports/projects"
+description: "List Projects"
+api: "POST https://api.getbluejay.ai/v1/trace-imports/projects"
+playground: "none"
+---
+
+List Projects.
+
+{/* GENERATED: from the OpenAPI spec by scripts/generate_api_pages.py. Do not edit by hand. */}
+
+## Headers
+
+<FieldTable rows={[{"name": "X-API-Key", "type": "string", "required": true, "description": "API key required to authenticate requests."}]} />
+
+## Request body
+
+<FieldTable rows={[{"name": "provider", "type": "string", "required": true, "description": "", "values": ["langfuse", "braintrust"]}, {"name": "region", "type": "string or null", "required": false, "description": "A region id of the provider, such as us or eu"}, {"name": "base_url", "type": "string or null", "required": false, "description": "Langfuse only: a self-hosted https URL"}, {"name": "credentials", "type": "object", "required": true, "description": "", "children": [{"name": "public_key", "type": "string", "required": true, "description": ""}, {"name": "secret_key", "type": "string", "required": true, "description": ""}, {"name": "api_key", "type": "string", "required": true, "description": ""}]}]} />
+
+## Response
+
+<FieldTable rows={[{"name": "projects", "type": "object[]", "required": true, "description": "", "children": [{"name": "id", "type": "string", "required": true, "description": ""}, {"name": "name", "type": "string or null", "required": false, "description": ""}]}]} />
+
+## Status codes
+
+| Status | Meaning |
+|---|---|
+| `200` | Successful Response |
+| `422` | Validation Error |
+
+## Example request
+
+```bash
+curl --request POST \
+  --url https://api.getbluejay.ai/v1/trace-imports/projects \
+  --header 'X-API-Key: <api-key>' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "provider": "langfuse",
+    "region": "<string>",
+    "base_url": "<string>",
+    "credentials": {
+      "public_key": "<string>",
+      "secret_key": "<string>"
+    }
+  }'
+```
+
+## Example response
+
+```json 200
+{
+  "projects": [
+    {
+      "id": "<string>",
+      "name": "<string>"
+    }
+  ]
+}
+```
+
+{/* END GENERATED */}
