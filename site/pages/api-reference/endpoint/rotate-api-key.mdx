@@ -1,0 +1,63 @@
+---
+title: "POST /v1/api-keys/{key_id}/rotate"
+description: "Rotate Api Key"
+api: "POST https://api.getbluejay.ai/v1/api-keys/{key_id}/rotate"
+playground: "none"
+---
+
+Replace an API key with a new one that has the same name, scope, creator and workspace. Both keys work until the old one expires. To end the old key early, revoke it.
+
+{/* GENERATED: from the OpenAPI spec by scripts/generate_api_pages.py. Do not edit by hand. */}
+
+## Path parameters
+
+<FieldTable rows={[{"name": "key_id", "type": "string (uuid)", "required": true, "description": ""}]} />
+
+## Headers
+
+<FieldTable rows={[{"name": "X-API-Key", "type": "string", "required": true, "description": "API key required to authenticate requests."}]} />
+
+## Request body
+
+<FieldTable rows={[{"name": "expire_old_key_in_hours", "type": "integer", "required": false, "description": "How long the old key keeps working: 0 (stop now), 1, 24, 72 or 168 hours", "default": 24, "values": ["0", "1", "24", "72", "168"]}]} />
+
+## Response
+
+<FieldTable rows={[{"name": "id", "type": "string", "required": true, "description": ""}, {"name": "api_key", "type": "string", "required": true, "description": ""}, {"name": "scope", "type": "string", "required": true, "description": ""}, {"name": "name", "type": "string", "required": true, "description": ""}, {"name": "created_at", "type": "string", "required": true, "description": ""}, {"name": "revoked", "type": "boolean", "required": true, "description": ""}, {"name": "workspace_id", "type": "string or null", "required": false, "description": ""}, {"name": "organization_wide", "type": "boolean", "required": false, "description": "", "default": false}, {"name": "old_key_expires_at", "type": "string (date-time) or null", "required": false, "description": "When the old key stops working. Null when it already has."}]} />
+
+## Status codes
+
+| Status | Meaning |
+|---|---|
+| `200` | Successful Response |
+| `422` | Validation Error |
+
+## Example request
+
+```bash
+curl --request POST \
+  --url https://api.getbluejay.ai/v1/api-keys/{key_id}/rotate \
+  --header 'X-API-Key: <api-key>' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "expire_old_key_in_hours": 0
+  }'
+```
+
+## Example response
+
+```json 200
+{
+  "id": "<string>",
+  "api_key": "<string>",
+  "scope": "<string>",
+  "name": "<string>",
+  "created_at": "<string>",
+  "revoked": true,
+  "workspace_id": "<string>",
+  "organization_wide": false,
+  "old_key_expires_at": "2026-01-01T00:00:00Z"
+}
+```
+
+{/* END GENERATED */}

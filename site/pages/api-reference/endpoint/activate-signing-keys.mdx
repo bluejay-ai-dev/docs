@@ -1,0 +1,55 @@
+---
+title: "POST /v1/signing-keys/activate"
+description: "Activate Signing Keys"
+api: "POST https://api.getbluejay.ai/v1/signing-keys/activate"
+playground: "none"
+---
+
+End the overlap early: sign with the new key from now on.
+
+{/* GENERATED: from the OpenAPI spec by scripts/generate_api_pages.py. Do not edit by hand. */}
+
+## Headers
+
+<FieldTable rows={[{"name": "X-API-Key", "type": "string", "required": true, "description": "API key required to authenticate requests."}]} />
+
+## Request body
+
+<FieldTable rows={[{"name": "webhook_id", "type": "string (uuid) or null", "required": false, "description": "ID of the webhook. Needs an organization admin."}, {"name": "agent_id", "type": "integer or null", "required": false, "description": "ID of the agent"}, {"name": "external_agent_id", "type": "string or null", "required": false, "description": "External ID of the agent"}, {"name": "all_agents", "type": "boolean", "required": false, "description": "Every agent with a signing key that the caller can reach", "default": false}, {"name": "workspace_id", "type": "string (uuid) or null", "required": false, "description": "With all_agents, the workspace whose agents to take. Defaults to the caller's current one."}]} />
+
+## Response
+
+<FieldTable rows={[{"name": "activated", "type": "integer", "required": true, "description": "How many keys switched to their new value"}]} />
+
+## Status codes
+
+| Status | Meaning |
+|---|---|
+| `200` | Successful Response |
+| `422` | Validation Error |
+
+## Example request
+
+```bash
+curl --request POST \
+  --url https://api.getbluejay.ai/v1/signing-keys/activate \
+  --header 'X-API-Key: <api-key>' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "webhook_id": "ceff97a8-bec9-53b1-994c-b5ceba8237fe",
+    "agent_id": 123,
+    "external_agent_id": "<string>",
+    "all_agents": false,
+    "workspace_id": "e9c941c9-6715-56d5-bc47-565f11df0b55"
+  }'
+```
+
+## Example response
+
+```json 200
+{
+  "activated": 123
+}
+```
+
+{/* END GENERATED */}
